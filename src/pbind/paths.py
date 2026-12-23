@@ -11,8 +11,8 @@ Resolution order for BASE:
   3. ``<repo>/data`` (local copy downloaded from Drive) if it contains the training CSV
   4. the first default Drive folder that contains the training CSV
 
-A local mirror (e.g. downloaded from Drive) works the same way: point
-``PBIND_BASE`` at a folder with the same sub-layout.
+A local mirror (e.g. downloaded from Drive) works the same way. The loader accepts both the historical Drive layout and
+the publication-facing ``zenodo_adabind_data_v1`` layout when ``PBIND_BASE`` points at its root.
 """
 from __future__ import annotations
 
@@ -32,6 +32,9 @@ DEFAULT_BASES = (
 TRAIN_CSV_REL = "data/development_set/full_grouped_train_binding_sites_df.csv"
 TEST300_CSV_REL = "data/development_set/full_grouped_test_binding_sites_df.csv"
 TEST46_CSV_REL = "data/independent_set/grouped_test_46_new_binding_sites.csv"
+RELEASE_TRAIN_CSV_REL = "labels/devset1010_binding_sites.csv"
+RELEASE_TEST300_CSV_REL = "labels/testset300_binding_sites.csv"
+RELEASE_TEST46_CSV_REL = "labels/testsetnew46_binding_sites.csv"
 
 
 @dataclass(frozen=True)
@@ -40,21 +43,25 @@ class Paths:
     local: Path  # fast scratch disk (Colab: /content). Never the source of truth.
 
     # ---------------- inputs ----------------
+    def _first_existing(self, *relative_paths: str) -> Path:
+        candidates = [self.base / relative for relative in relative_paths]
+        return next((path for path in candidates if path.exists()), candidates[0])
+
     @property
     def train_csv(self) -> Path:
-        return self.base / TRAIN_CSV_REL
+        return self._first_existing(TRAIN_CSV_REL, RELEASE_TRAIN_CSV_REL)
 
     @property
     def test300_csv(self) -> Path:
-        return self.base / TEST300_CSV_REL
+        return self._first_existing(TEST300_CSV_REL, RELEASE_TEST300_CSV_REL)
 
     @property
     def test46_csv(self) -> Path:
-        return self.base / TEST46_CSV_REL
+        return self._first_existing(TEST46_CSV_REL, RELEASE_TEST46_CSV_REL)
 
     @property
     def esmfold_pdb(self) -> Path:
-        return self.base / "esmFold_pdb_files"
+        return self._first_existing("esmFold_pdb_files", "structures/esmfold")
 
     @property
     def experimental_pdb(self) -> Path:
@@ -131,7 +138,13 @@ def resolve_paths(base: str | Path | None = None, local: str | Path | None = Non
     if base is None:
         base = os.environ.get("PBIND_BASE")
     if base is None:
-        base = next((b for b in (REPO_DATA, *DEFAULT_BASES) if (b / TRAIN_CSV_REL).exists()), None)
+        base = next(
+            (
+                b for b in (REPO_DATA, *DEFAULT_BASES)
+                if (b / TRAIN_CSV_REL).exists() or (b / RELEASE_TRAIN_CSV_REL).exists()
+            ),
+            None,
+        )
     if base is None:
         raise FileNotFoundError(
             f"Project root not found. Put the Drive files under {REPO_DATA}, mount Drive "

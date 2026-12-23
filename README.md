@@ -139,7 +139,9 @@ the source repository.
 ## 4. Data and model weights
 
 The evaluation safeguards and known limitations are documented in [`docs/DATA_LEAKAGE_AUDIT.md`](docs/DATA_LEAKAGE_AUDIT.md).
-After extracting the review archive, run `python scripts/audit_dataset_integrity.py --root data/zenodo_adabind_data_v1`.
+The repository accepts the release layout directly. Set `PBIND_BASE=data/zenodo_adabind_data_v1` or pass
+`--base data/zenodo_adabind_data_v1` to the setup checker. After extracting the review archive, run
+`python scripts/audit_dataset_integrity.py --root data/zenodo_adabind_data_v1`.
 This checks split IDs, exact sequence duplicates, sequence lengths and development-fold coverage. The current archive
 contains one exact sequence shared by TestSet300 and TestSetNew46, which is documented in the audit and manuscript.
 

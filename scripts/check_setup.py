@@ -58,8 +58,14 @@ def main() -> int:
     print(f"scratch      : {paths.local}\n")
 
     inv = {r.item: (Path(r.path), bool(r.exists)) for r in check_inputs(paths).itertuples()}
+    release_folds = paths.base / "folds" / "dev_folds.csv"
+    if release_folds.exists() and not inv["train_csv"][1]:
+        inv["fold_ids"] = (release_folds, True)
+    elif release_folds.exists():
+        inv["fold_ids"] = (release_folds, True)
     for name, (rel, why) in EXTRA_REQUIRED.items():
-        inv[name] = (paths.base / rel, (paths.base / rel).exists())
+        if name not in inv:
+            inv[name] = (paths.base / rel, (paths.base / rel).exists())
     for name, (rel, why) in EXTRA_OPTIONAL.items():
         inv[name] = (paths.base / rel, (paths.base / rel).exists())
 
