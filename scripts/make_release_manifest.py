@@ -43,12 +43,16 @@ def main() -> int:
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "source_commit": git_value("rev-parse", "HEAD"),
         "source_remote": git_value("config", "--get", "remote.origin.url"),
+        "manuscript_repository": "https://git.overleaf.com/6ab524fe31fdcef96ab48c0c",
+        "manuscript_commit": "2bd5a3f",
+        "zenodo_record": "https://zenodo.org/records/24065041",
         "artifacts": artifacts,
         "reproduction_status": {
             "synthetic_tests": "37 passed in Conda environment AdaBind",
             "dataset_integrity": "exact duplicate sequence detected across TestSet300 and TestSetNew46",
             "full_retraining": "not included in this release manifest",
             "checkpoint_archive": "not present in the repository and must be attached to the Zenodo release",
+            "zenodo_upload": "blocked because no Zenodo API token is configured and the current record has no files",
         },
     }
     output = args.output if args.output.is_absolute() else root / args.output
