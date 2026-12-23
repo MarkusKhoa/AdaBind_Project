@@ -38,7 +38,14 @@ def find_bindnode24(paths: Paths, clone: bool = True) -> Path | None:
 
 
 def find_fold_dir(paths: Paths, clone: bool = True) -> Path:
-    """Folder holding ids_split1..5.txt: ``data/development_set/`` first, else the bindNode24 repo."""
+    """Folder or file holding the official folds.
+
+    The publication archive stores ``folds/dev_folds.csv``. Historical Drive data stores five
+    ``ids_split*.txt`` files, with bindNode24 as the final fallback.
+    """
+    release_folds = paths.base / "folds" / "dev_folds.csv"
+    if release_folds.exists():
+        return release_folds
     local = paths.base / "data" / "development_set"
     if all((local / f"ids_split{k}.txt").exists() for k in range(1, 6)):
         return local
@@ -49,8 +56,24 @@ def find_fold_dir(paths: Paths, clone: bool = True) -> Path:
 
 
 def load_official_folds(fold_dir: Path) -> dict[int, list[str]]:
-    """``fold_dir`` = folder with ids_split1..5.txt (or a bindNode24 repo root)."""
+    """Load either ``dev_folds.csv`` or the historical ids_split text files."""
     fold_dir = Path(fold_dir)
+    if fold_dir.is_file() and fold_dir.name == "dev_folds.csv":
+        table = pd.read_csv(fold_dir)
+        required = {"fold", "prot_id"}
+        if not required.issubset(table.columns):
+            raise ValueError(f"{fold_dir}: expected columns {sorted(required)}")
+        folds = {}
+        for k in range(1, 6):
+            ids = [str(pid) for pid in table.loc[table["fold"].eq(k), "prot_id"]
+                   if str(pid) not in EXCLUDED_DEV_IDS]
+            if not ids:
+                raise RuntimeError(f"{fold_dir}: fold {k} is empty")
+            folds[k] = ids
+        all_ids = [pid for ids in folds.values() for pid in ids]
+        if len(all_ids) != len(set(all_ids)):
+            raise RuntimeError(f"{fold_dir}: a protein occurs in multiple folds")
+        return folds
     if not (fold_dir / "ids_split1.txt").exists():
         fold_dir = fold_dir / FOLD_SUBDIR
     folds, seen = {}, set()

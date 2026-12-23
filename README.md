@@ -161,9 +161,10 @@ checkpoints, is pending.
 | `pbind_cache.zip` | `data/cache/` | no | per-family caches (1.8 GB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
 | `foundation_models.zip` | `model_weights/` | only for new proteins | ESMFold, ESM-2, ProtT5, ESM-IF1 (about 15 GB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
 
-Only the **five required items** (three CSVs, `ids_split1..5.txt` and `esmFold_pdb_files/`) are needed to rebuild
-everything from raw inputs; adding `final_model/` enables inference without any training. The feature store and cache
-only save recomputation and are rebuilt on demand.
+The labels, official folds and ESMFold structures are sufficient to start a raw AdaBind recomputation. Raw recomputation
+also needs the foundation-model weights listed below, a compatible Conda environment and substantial compute. The
+released checkpoints are required for exact final-model inference, while the feature store and cache avoid expensive
+recomputation. Published baseline comparisons require the corresponding baseline prediction artifacts as well.
 
 Each archive contains its destination folder at the top level. Unpack all of them with:
 
