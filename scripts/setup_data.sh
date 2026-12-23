@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # Unpack the downloaded archives into the layout the code expects.
 #
-#   bash scripts/setup_data.sh <thu-muc-chua-file-tai-ve> [--base DIR] [--force] [--dry-run]
+#   bash scripts/setup_data.sh <download-directory> [--base DIR] [--force] [--dry-run]
 #
 # Every archive carries its own top-level folder, so each one is simply extracted into the project root
 # and lands in the right place. Nothing is overwritten unless --force is given.
 #
-#   pbind_data.zip            -> <BASE>/data/                 CSV, ids_split1..5.txt          BAT BUOC
-#   pbind_esmfold_pdb.zip     -> <BASE>/esmFold_pdb_files/    cau truc ESMFold                BAT BUOC
-#   pbind_final_model.zip     -> <BASE>/final_model/          80 checkpoint da train          cho inference
-#   pbind_feature_store.zip   -> <BASE>/feature_store/        29 block da tinh san             tuy chon
-#   pbind_cache.zip           -> <BASE>/cache/                cache GEAR                       tuy chon
-#   foundation_models.zip     -> <REPO>/model_weights/        ESM-2 / ProtT5 / ESM-IF / ESMFold  chi khi inference
+#   pbind_data.zip            -> <BASE>/data/                 CSV and ids_split1..5.txt        REQUIRED
+#   pbind_esmfold_pdb.zip     -> <BASE>/esmFold_pdb_files/    ESMFold structures              REQUIRED
+#   pbind_final_model.zip     -> <BASE>/final_model/          80 trained checkpoints           INFERENCE ONLY
+#   pbind_feature_store.zip   -> <BASE>/feature_store/        29 precomputed blocks             OPTIONAL
+#   pbind_cache.zip           -> <BASE>/cache/                GEAR cache                        OPTIONAL
+#   foundation_models.zip     -> <REPO>/model_weights/        ESM-2 / ProtT5 / ESM-IF / ESMFold INFERENCE ONLY
 #
-# BASE mac dinh la <repo>/data (giong thu tu cua pbind.paths.resolve_paths).
+# BASE defaults to <repo>/data, following pbind.paths.resolve_paths.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -32,20 +32,20 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -n "$SRC" ] || { echo "dung: bash scripts/setup_data.sh <thu-muc-chua-file-tai-ve> [--base DIR] [--force] [--dry-run]"; exit 2; }
-[ -d "$SRC" ] || { echo "khong thay thu muc '$SRC'"; exit 2; }
-command -v unzip >/dev/null || { echo "thieu 'unzip'. Cai: sudo apt install unzip"; exit 2; }
+[ -n "$SRC" ] || { echo "usage: bash scripts/setup_data.sh <download-directory> [--base DIR] [--force] [--dry-run]"; exit 2; }
+[ -d "$SRC" ] || { echo "download directory not found: '$SRC'"; exit 2; }
+command -v unzip >/dev/null || { echo "missing 'unzip'. Install it with your system package manager."; exit 2; }
 
 SRC="$(cd "$SRC" && pwd)"
 mkdir -p "$BASE"
 BASE="$(cd "$BASE" && pwd)"
-echo "nguon  : $SRC"
-echo "BASE   : $BASE"
+echo "source : $SRC"
+echo "base   : $BASE"
 echo "repo   : $REPO"
-[ "$DRY" = 1 ] && echo "(dry-run: khong ghi gi)"
+[ "$DRY" = 1 ] && echo "(dry-run: no files will be written)"
 echo
 
-# archive | thu muc no tao ra | giai nen vao | bat buoc?
+# archive | top-level directory | extraction destination | required?
 ARCHIVES="
 pbind_data.zip|data|$BASE|yes
 pbind_esmfold_pdb.zip|esmFold_pdb_files|$BASE|yes
@@ -72,10 +72,10 @@ for row in $ARCHIVES; do
 
   if [ -z "$archive" ]; then
     if [ "$required" = "yes" ]; then
-      echo "[THIEU ] $name  -> $dest/$top   (BAT BUOC, khong thay trong $SRC)"
+      echo "[MISSING] $name  -> $dest/$top   (required, not found in $SRC)"
       missing_required=$((missing_required+1))
     else
-      echo "[bo qua] $name  (tuy chon, khong tai)"
+      echo "[SKIP] $name  (optional archive not found)"
     fi
     continue
   fi
@@ -86,19 +86,19 @@ for row in $ARCHIVES; do
     continue
   fi
 
-  # Doc thu muc goc trong archive truoc khi giai nen: neu khac du doan thi dung lai,
-  # vi giai nen nham cho con kho sua hon la bao loi.
+  # Inspect the archive root before extraction. A wrong top-level directory is
+  # safer to reject than to extract into an unexpected location.
   case "$archive" in
     *.zip)           inside="$(unzip -Z1 "$archive" | head -1 | cut -d/ -f1)" ;;
     *.tar.gz|*.tgz)  inside="$(tar -tzf "$archive" | head -1 | cut -d/ -f1)" ;;
   esac
   if [ "$inside" != "$top" ]; then
-    echo "[LOI   ] $(basename "$archive"): ben trong la '$inside/', cho doi '$top/'. Bo qua."
-    echo "          Tai nham file, hoac zip sai cach. Zip phai chua dung thu muc '$top/' o goc."
+    echo "[ERROR] $(basename "$archive"): found '$inside/', expected '$top/'. Skipping."
+    echo "        The archive must contain the expected top-level directory."
     continue
   fi
 
-  echo "[giai  ] $(basename "$archive")  ->  $dest/$top"
+  echo "[EXTRACT] $(basename "$archive")  ->  $dest/$top"
   if [ "$DRY" = 0 ]; then
     tmp="$(mktemp -d "$dest/.unpack.XXXXXX")"
     trap 'rm -rf "$tmp"' EXIT
@@ -115,9 +115,9 @@ for row in $ARCHIVES; do
 done
 
 echo
-echo "giai nen: $done_n | bo qua vi da co: $skipped_n | thieu bat buoc: $missing_required"
+echo "extracted: $done_n | already present: $skipped_n | missing required: $missing_required"
 if [ "$missing_required" -gt 0 ]; then
-  echo "Thieu archive bat buoc -- xem muc 3 cua README de biet tai o dau."
+  echo "Required archives are missing. See the data-release section of README for the archive location."
   exit 1
 fi
 

@@ -101,14 +101,22 @@ Correspondence between the original notebooks (`legacy/notebooks/`) and the pack
 
 ## 3. Installation
 
-Python 3.10 or newer. A CUDA GPU is recommended for feature computation and training and required for ESMFold.
+The supported analysis environment is a Conda environment named `AdaBind` with Python 3.11. A CUDA GPU is
+recommended for feature computation and training and is required for local ESMFold inference. The released
+checkpoints can be evaluated without retraining when the required data and feature files are available.
 
 ```bash
-uv venv --python 3.12 .venv && source .venv/bin/activate
-uv pip install -e ".[all,dev]"
-# or, without uv:
-python -m venv .venv && source .venv/bin/activate && pip install -e ".[all,dev]"
+conda env create -f environment.yml
+conda activate AdaBind
+python -m pip install -e ".[all,dev]"
+python scripts/check_setup.py
+python scripts/audit_language.py --root .
+python -m pytest -q tests/
 ```
+
+To update an existing environment after a dependency change, run `conda env update -f environment.yml --prune` and
+then repeat the editable install. The exact foundation-model revisions used for the manuscript are listed in
+`docs/FOUNDATION_MODELS.md`.
 
 | Extra | Adds | Needed for |
 |---|---|---|
@@ -122,29 +130,34 @@ python -m venv .venv && source .venv/bin/activate && pip install -e ".[all,dev]"
 `requirements.txt` mirrors `pyproject.toml`; `requirements-app.txt` lists the versions verified for application use.
 The `numpy>=2` requirement is strict: the metal checkpoints store `numpy._core` arrays.
 
-**Environment for the manuscript analyses and figures.** The additional analyses of Section 6 (Tier 4) and the
-manuscript figures were produced in a conda environment named `AdaBind` (Python 3.11: numpy, pandas, scipy,
-scikit-learn, statsmodels, matplotlib, biopython, pymol-open-source). If an analysis needs `torch` or
-`transformers`, install them into that same environment.
+**Environment for the manuscript analyses and figures.** The `environment.yml` file defines the environment used for
+the manuscript analyses and figures. Optional foundation-model weights are separate inputs and are never bundled in
+the source repository.
 
 ---
 
 ## 4. Data and model weights
 
-The repository contains **code only**. Data, checkpoints and foundation-model weights are distributed separately and
+The evaluation safeguards and known limitations are documented in [`docs/DATA_LEAKAGE_AUDIT.md`](docs/DATA_LEAKAGE_AUDIT.md).
+After extracting the review archive, run `python scripts/audit_dataset_integrity.py --root data/zenodo_adabind_data_v1`.
+This checks split IDs, exact sequence duplicates, sequence lengths and development-fold coverage. The current archive
+contains one exact sequence shared by TestSet300 and TestSetNew46, which is documented in the audit and manuscript.
+
+The repository contains source code and small audit artifacts. Large datasets, checkpoints and foundation-model weights are distributed separately and
 placed next to the code. The data root is resolved in this order: the `base=` argument, the `PBIND_BASE` environment
-variable, `<repo>/data/`, then a mounted Google Drive.
+variable, `<repo>/data/`, then a mounted Google Drive. The review archive is currently restricted and will be made public
+upon acceptance.
 
 ### 4.1 Data release
 
 | Archive | Extracts to | Required | Content | Download |
 |---|---|---|---|---|
-| `pbind_data.zip` | `data/data/` | **yes** | label CSVs for DevSet1010, TestSet300, TestSetNew46; `ids_split1..5.txt` (official folds) | TBD |
-| `pbind_esmfold_pdb.zip` | `data/esmFold_pdb_files/` | **yes** | ESMFold v1 structures (711 MB) | TBD |
-| `pbind_final_model.zip` | `data/final_model/` | for inference and Tier 1 | 80 checkpoints and `manifest.json` (291 MB) | TBD |
-| `pbind_feature_store.zip` | `data/feature_store/` | no | precomputed feature blocks (1.3 GB) | TBD |
-| `pbind_cache.zip` | `data/cache/` | no | per-family caches (1.8 GB) | TBD |
-| `foundation_models.zip` | `model_weights/` | only for new proteins | ESMFold, ESM-2, ProtT5, ESM-IF1 (about 15 GB) | TBD |
+| `pbind_data.zip` | `data/data/` | **yes** | label CSVs for DevSet1010, TestSet300, TestSetNew46; `ids_split1..5.txt` (official folds) | [Zenodo review archive](https://zenodo.org/records/24065041) |
+| `pbind_esmfold_pdb.zip` | `data/esmFold_pdb_files/` | **yes** | ESMFold v1 structures (711 MB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
+| `pbind_final_model.zip` | `data/final_model/` | for inference and Tier 1 | 80 checkpoints and `manifest.json` (291 MB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
+| `pbind_feature_store.zip` | `data/feature_store/` | no | precomputed feature blocks (1.3 GB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
+| `pbind_cache.zip` | `data/cache/` | no | per-family caches (1.8 GB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
+| `foundation_models.zip` | `model_weights/` | only for new proteins | ESMFold, ESM-2, ProtT5, ESM-IF1 (about 15 GB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
 
 Only the **five required items** (three CSVs, `ids_split1..5.txt` and `esmFold_pdb_files/`) are needed to rebuild
 everything from raw inputs; adding `final_model/` enables inference without any training. The feature store and cache
@@ -261,7 +274,7 @@ python scripts/precompute_features.py --store-only --force  # rebuild from the o
 ## 6. Reproducing the results
 
 The steps are ordered by cost and by how much of the original pipeline they exercise. Each tier states what it
-reproduces and what it does not. Commands assume the virtual environment of Section 3 is active.
+reproduces and what it does not. Commands assume the `AdaBind` Conda environment from Section 3 is active.
 
 ### Tier 0: sanity checks
 
@@ -338,6 +351,16 @@ under `sources` in `final_model/manifest.json`. Porting V3 to a `pipelines/` fun
 | Do hand-crafted descriptors add information beyond the embeddings? | `python scripts/esm_feature_association.py --out figures/data/esm_assoc.csv --no-lrt` | the feature store with `ESM` and, for the second baseline, `ESMIF_EF` | see below |
 | Paired protein-level bootstrap (B = 10,000) of AUPRC differences | notebooks `08`, `09`, `10` | predictions of the compared methods | notebooks only |
 | Baseline comparison tables | `baseline_reproduction_master_v6/` | stored baseline predictions | inputs not part of this repository |
+| Residue localisation inside a protein, for every model (macro per-protein AUPRC, Precision@5/10, Recall@K, false-positive burden on proteins without annotation) | `python scripts/localisation_metrics.py` | `reports/finalize_results/` written by `finalize_metrics.py`; P2Rank / AF2BIND added when their outputs exist | writes to `reports/localisation/` (git-ignored); stops if the pooled AUPRC differs from `table34_mean_sd.csv` |
+
+Pooled AUPRC mixes two abilities: telling which proteins bind and ranking the right residues within a protein.
+`localisation_metrics.py` isolates the second one with a K fixed in advance (5, 10, 15, 20), because the true number of
+positives is unknown for a new protein. Macro metrics average over proteins with at least one annotated residue;
+proteins without any annotated residue enter only the false-positive burden (every residue returned in the top K is a
+false alarm; at each model's locked threshold: predicted residues, false positives per 100 residues and the share of
+such proteins with any prediction). Precision@K cannot exceed n_pos/K, so Precision@10 is capped for proteins with
+fewer than 10 positives; read it together with Recall@K and hit@K. Uncertainty is a protein-level bootstrap with the
+same resamples for all models of a split, so `paired_vs_adabind.csv` holds paired differences.
 
 `esm_feature_association.py` compares each descriptor block with ESM-2 alone and with ESM-2 plus ESM-IF1. For each block
 and label it reports the out-of-fold R-squared of a ridge regression of the block on the embedding, the gain in AUPRC

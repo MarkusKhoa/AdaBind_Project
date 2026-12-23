@@ -50,7 +50,7 @@ def main() -> int:
     try:
         paths = resolve_paths(a.base)
     except FileNotFoundError as e:
-        print("KHONG tim thay project root.\n")
+        print("Project root not found.\n")
         print(e)
         return 1
 
@@ -64,28 +64,28 @@ def main() -> int:
         inv[name] = (paths.base / rel, (paths.base / rel).exists())
 
     missing = []
-    for title, group in (("BAT BUOC", {**REQUIRED, **{k: v[1] for k, v in EXTRA_REQUIRED.items()}}),
-                         ("TUY CHON", {**OPTIONAL, **{k: v[1] for k, v in EXTRA_OPTIONAL.items()}})):
+    for title, group in (("REQUIRED", {**REQUIRED, **{k: v[1] for k, v in EXTRA_REQUIRED.items()}}),
+                         ("OPTIONAL", {**OPTIONAL, **{k: v[1] for k, v in EXTRA_OPTIONAL.items()}})):
         print(f"--- {title} ---")
         for name, why in group.items():
             if name not in inv:
                 continue
             path, ok = inv[name]
-            mark = " co  " if ok else ("THIEU" if title == "BAT BUOC" else "khong")
+            mark = " present " if ok else ("MISSING" if title == "REQUIRED" else "absent")
             print(f"  [{mark}] {name:36s} {why}")
             if not ok:
                 print(f"           {path}")
-                if title == "BAT BUOC":
+                if title == "REQUIRED":
                     missing.append(name)
         print()
 
     if missing:
-        print(f"THIEU {len(missing)} thu bat buoc: {', '.join(missing)}")
-        print("Tai tu Drive 'Protein-binding-Phi/' vao thu muc tren, giu nguyen layout.")
+        print(f"Missing {len(missing)} required inputs: {', '.join(missing)}")
+        print("Download the release archive and preserve its directory layout.")
         return 1
-    print("Du input bat buoc. Buoc tiep theo:")
-    print("  python -m pytest -q tests/                       # 29 test, khong can GPU")
-    print("  python scripts/precompute_features.py            # dung feature store (chi tinh phan con thieu)")
+    print("All required inputs are present. Next steps:")
+    print("  python -m pytest -q tests/                       # synthetic tests, no GPU")
+    print("  python scripts/precompute_features.py            # build only missing feature blocks")
     return 0
 
 

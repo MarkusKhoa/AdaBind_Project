@@ -81,12 +81,12 @@ def main():
         allowed = valid_stages(a.task)
         unknown = [s for s in a.stages if s not in allowed]
         if unknown:
-            ap.error(f"stage khong hop le cho task {a.task!r}: {', '.join(unknown)}\n"
-                     f"hop le: {', '.join(allowed)}")
+            ap.error(f"invalid stage for task {a.task!r}: {', '.join(unknown)}\n"
+                     f"valid stages: {', '.join(allowed)}")
         if "all" in a.stages and len(a.stages) > 1:
-            ap.error("'all' khong di kem stage khac")
+            ap.error("'all' cannot be combined with other stages")
     elif a.stages != ["all"]:
-        ap.error("task 'anatomy' khong nhan --stages")
+        ap.error("task 'anatomy' does not accept --stages")
 
     if a.task == "anatomy":
         ws = open_workspace(None, base=a.base, local=a.local, attach_evo=False, attach_esmif=False)

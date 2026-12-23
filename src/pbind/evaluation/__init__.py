@@ -1,4 +1,10 @@
 from .ensemble import WEIGHT_GRID, crossfit_audit, weight_search
+from .localisation import (
+    localisation_summary,
+    paired_difference,
+    protein_localisation_table,
+    protein_resamples,
+)
 from .metrics import (
     ap,
     binary_metrics,
