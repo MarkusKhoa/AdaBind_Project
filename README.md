@@ -150,6 +150,25 @@ placed next to the code. The data root is resolved in this order: the `base=` ar
 variable, `<repo>/data/`, then a mounted Google Drive. The Zenodo record is reserved and the complete upload, including
 checkpoints, is pending.
 
+### Drive reproduction release
+
+The organized Drive release is available in the [AdaBind reproduction folder](https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW).
+The folder separates the release by artifact role.
+
+| Folder | Contents |
+|---|---|
+| `01_raw_data` | `adabind_20261105.zip` with labels, folds and benchmark inputs |
+| `02_final_checkpoints` | `final_model.zip` with frozen AdaBind checkpoints |
+| `03_feature_store` | link to the existing feature-store source folder |
+| `04_cache` | link to the existing cache source folder |
+| `05_baselines` | `baselines_2124_20261106.zip` and baseline prediction sources |
+| `06_foundation_models` | ESM-2, ProtT5, ESM-IF1 and ESMFold model sources |
+| `07_manuscript_reports` | manuscript, audit and foundation-model documentation |
+| `08_source_manifest` | `release_manifest.json` and the Drive artifact manifest |
+
+The authoritative folder map and existing source-folder links are recorded in
+`AdaBind_DRIVE_REPRODUCTION_MANIFEST.md` inside `08_source_manifest`.
+
 ### 4.1 Data release
 
 | Archive | Extracts to | Required | Content | Download |
