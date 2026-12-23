@@ -1,10 +1,11 @@
 {
-  "created_utc": "2026-12-23T08:09:33.692956+00:00",
-  "source_commit": "a14acc3fc7dace6a53b0f0e1f7dfefd8aaa8e105",
+  "created_utc": "2026-12-23T08:15:30.910766+00:00",
+  "source_commit": "d25b3b9bd1c8d7382ceea7417d7b9f3bdff6f0e7",
   "source_remote": "https://github.com/MarkusKhoa/AdaBind_Project",
   "manuscript_repository": "https://git.overleaf.com/6ab524fe31fdcef96ab48c0c",
   "manuscript_commit": "2bd5a3f",
   "zenodo_record": "https://zenodo.org/records/24065041",
+  "zenodo_draft_record": "https://zenodo.org/records/25557921",
   "artifacts": [
     {
       "path": "data/AdaBind_data_v1.tar.gz",
@@ -13,8 +14,8 @@
     },
     {
       "path": "overleaf/main_jcheminf.pdf",
-      "bytes": 1548361,
-      "sha256": "c7ecc1650590f7f5440dcb7d7644b6a72aef6ea26d80cf48cda6cefd4477ed6a"
+      "bytes": 1548355,
+      "sha256": "0e8391e0a8d7b8625fdf6be44b3be50c9f97bd9a76cedd30d81daadefa66858e"
     },
     {
       "path": "overleaf/supplementary_jcheminf.pdf",
@@ -42,6 +43,6 @@
     "dataset_integrity": "exact duplicate sequence detected across TestSet300 and TestSetNew46",
     "full_retraining": "not included in this release manifest",
     "checkpoint_archive": "not present in the repository and must be attached to the Zenodo release",
-    "zenodo_upload": "blocked because no Zenodo API token is configured and the current record has no files"
+    "zenodo_upload": "draft 25557921 contains data, PDFs and audit reports; checkpoint archive is still pending"
   }
 }
