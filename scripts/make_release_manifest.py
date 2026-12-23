@@ -44,7 +44,7 @@ def main() -> int:
         "source_commit": git_value("rev-parse", "HEAD"),
         "source_remote": git_value("config", "--get", "remote.origin.url"),
         "manuscript_repository": "https://git.overleaf.com/6ab524fe31fdcef96ab48c0c",
-        "manuscript_commit": "2bd5a3f",
+        "manuscript_commit": "bb2550f",
         "zenodo_record": "https://zenodo.org/records/24065041",
         "zenodo_draft_record": "https://zenodo.org/records/25557921",
         "artifacts": artifacts,
