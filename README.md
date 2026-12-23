@@ -145,19 +145,19 @@ contains one exact sequence shared by TestSet300 and TestSetNew46, which is docu
 
 The repository contains source code and small audit artifacts. Large datasets, checkpoints and foundation-model weights are distributed separately and
 placed next to the code. The data root is resolved in this order: the `base=` argument, the `PBIND_BASE` environment
-variable, `<repo>/data/`, then a mounted Google Drive. The review archive is currently restricted and will be made public
-upon acceptance.
+variable, `<repo>/data/`, then a mounted Google Drive. The Zenodo record is reserved and the complete upload, including
+checkpoints, is pending.
 
 ### 4.1 Data release
 
 | Archive | Extracts to | Required | Content | Download |
 |---|---|---|---|---|
-| `pbind_data.zip` | `data/data/` | **yes** | label CSVs for DevSet1010, TestSet300, TestSetNew46; `ids_split1..5.txt` (official folds) | [Zenodo review archive](https://zenodo.org/records/24065041) |
-| `pbind_esmfold_pdb.zip` | `data/esmFold_pdb_files/` | **yes** | ESMFold v1 structures (711 MB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
-| `pbind_final_model.zip` | `data/final_model/` | for inference and Tier 1 | 80 checkpoints and `manifest.json` (291 MB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
-| `pbind_feature_store.zip` | `data/feature_store/` | no | precomputed feature blocks (1.3 GB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
-| `pbind_cache.zip` | `data/cache/` | no | per-family caches (1.8 GB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
-| `foundation_models.zip` | `model_weights/` | only for new proteins | ESMFold, ESM-2, ProtT5, ESM-IF1 (about 15 GB) | [Zenodo review archive](https://zenodo.org/records/24065041) |
+| `pbind_data.zip` | `data/data/` | **yes** | label CSVs for DevSet1010, TestSet300, TestSetNew46; `ids_split1..5.txt` (official folds) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
+| `pbind_esmfold_pdb.zip` | `data/esmFold_pdb_files/` | **yes** | ESMFold v1 structures (711 MB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
+| `pbind_final_model.zip` | `data/final_model/` | for inference and Tier 1 | 80 checkpoints and `manifest.json` (291 MB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
+| `pbind_feature_store.zip` | `data/feature_store/` | no | precomputed feature blocks (1.3 GB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
+| `pbind_cache.zip` | `data/cache/` | no | per-family caches (1.8 GB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
+| `foundation_models.zip` | `model_weights/` | only for new proteins | ESMFold, ESM-2, ProtT5, ESM-IF1 (about 15 GB) | [Zenodo record, upload pending](https://zenodo.org/records/24065041) |
 
 Only the **five required items** (three CSVs, `ids_split1..5.txt` and `esmFold_pdb_files/`) are needed to rebuild
 everything from raw inputs; adding `final_model/` enables inference without any training. The feature store and cache
