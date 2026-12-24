@@ -80,11 +80,10 @@ AdaBind/
 ├── notebooks/                  # 00-05: thin notebooks calling the package; 07-15: Colab experiment notebooks
 ├── tests/                      # pytest suite on synthetic data (no downloads required)
 ├── docs/                       # foundation-model settings, application integration, app bundle
-├── legacy/                     # original notebooks (with outputs) and the original backend sources, for reference
 └── data/                       # not tracked; same layout as the data release (Section 4)
 ```
 
-Correspondence between the original notebooks (`legacy/notebooks/`) and the package:
+The tracked notebooks map to the package stages as follows.
 
 | Original notebook | Notebook here | Code |
 |---|---|---|
@@ -94,7 +93,7 @@ Correspondence between the original notebooks (`legacy/notebooks/`) and the pack
 | `SMALL_ULTIMATE_V1_DATA_DRIVEN_POCKET` | `03_small` | `features/small.py`, `groups/small_pockets.py`, same pipelines |
 | `NUCLEAR/SMALL_STANDALONE_*_ADDIN` | `04_crosstask_evo` | `pipelines/crosstask.py`, `features/derived.py` |
 | `GEAR_METAL_V4_FULL_INSIGHT_HYPERGRAPH` (never completed) | `08` (fixed) | n/a |
-| n/a | `09`, `10` (V3 nuclear / small) | `pipelines/v3`, `final.py` |
+| n/a | `09`, `10` (V3 nuclear / small) | tracked notebooks; final artifacts under `final_model/` when released |
 | n/a | `12`, `13`, `15` (DNA / RNA lines) | `scripts/build_dna_rna_labels.py` |
 
 ---
@@ -374,7 +373,7 @@ under `sources` in `final_model/manifest.json`. Porting V3 to a `pipelines/` fun
 | Per-residue predictions of the final models on TestSetNew46 (case-study figure, per-protein comparison) | `python scripts/export_test46_predictions.py --task small --weights-dir model_weights` | `final_model/`, all four foundation models, ESMFold structures of TestSetNew46 | the script stops if the pooled AUPRC differs from the reported value (0.472 small, 0.682 metal) |
 | Do hand-crafted descriptors add information beyond the embeddings? | `python scripts/esm_feature_association.py --out figures/data/esm_assoc.csv --no-lrt` | the feature store with `ESM` and, for the second baseline, `ESMIF_EF` | see below |
 | Paired protein-level bootstrap (B = 10,000) of AUPRC differences | notebooks `08`, `09`, `10` | predictions of the compared methods | notebooks only |
-| Baseline comparison tables | `baseline_reproduction_master_v6/` | stored baseline predictions | inputs not part of this repository |
+| Baseline comparison tables | Drive reproduction release, `05_baselines` | stored baseline predictions | external artifacts, linked from the Drive manifest |
 | Residue localisation inside a protein, for every model (macro per-protein AUPRC, Precision@5/10, Recall@K, false-positive burden on proteins without annotation) | `python scripts/localisation_metrics.py` | `reports/finalize_results/` written by `finalize_metrics.py`; P2Rank / AF2BIND added when their outputs exist | writes to `reports/localisation/` (git-ignored); stops if the pooled AUPRC differs from `table34_mean_sd.csv` |
 
 Pooled AUPRC mixes two abilities: telling which proteins bind and ranking the right residues within a protein.
@@ -412,8 +411,8 @@ result["warnings"]             # for example low mean pLDDT, or a length above t
 
 Input rules: the sequence must contain only the 20 standard amino acids (sequences with `X`, `U`, `B`, `Z` or `O` are
 rejected) and be at most 1,000 residues long (the longest training protein has 813). Structures must be ESMFold v1
-models in the training format (chain A, pLDDT on a 0-1 scale); fold with the original settings documented in
-[`docs/FOUNDATION_MODELS.md`](docs/FOUNDATION_MODELS.md) and `legacy/notebooks/protein_folding_ESMFold_v1.ipynb`.
+models in the training format (chain A, pLDDT on a 0-1 scale); use the settings documented in
+[`docs/FOUNDATION_MODELS.md`](docs/FOUNDATION_MODELS.md).
 Do not fold sequences containing `X` or `U`: the original loop silently wrote the previous protein's structure when
 folding failed, which affected four proteins (excluded from the 1,014 -> 1,010 Dev set, as in bindNode24).
 
