@@ -46,14 +46,14 @@ def main() -> int:
         "manuscript_repository": "https://git.overleaf.com/6ab524fe31fdcef96ab48c0c",
         "manuscript_commit": "bb2550f",
         "zenodo_record": "https://zenodo.org/records/24065041",
-        "zenodo_draft_record": "https://zenodo.org/records/25557921",
+        "zenodo_record_status": "restricted record currently contains no files; complete upload pending",
         "artifacts": artifacts,
         "reproduction_status": {
             "synthetic_tests": "37 passed in Conda environment AdaBind",
             "dataset_integrity": "exact duplicate sequence detected across TestSet300 and TestSetNew46",
             "full_retraining": "not included in this release manifest",
             "checkpoint_archive": "not present in the repository and must be attached to the Zenodo release",
-            "zenodo_upload": "draft 25557921 contains data, PDFs and audit reports; checkpoint archive is still pending",
+            "zenodo_upload": "record 24065041 is reserved and currently contains no files; complete upload is pending",
         },
     }
     output = args.output if args.output.is_absolute() else root / args.output
