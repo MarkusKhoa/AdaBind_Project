@@ -14,14 +14,18 @@ predictions only.
 | Predictor | Dev fold mean | TestSet300 | TestSetNew46 |
 |---|---:|---:|---:|
 | V1, ESM-2 and pocket descriptors | 0.3976 | 0.4403 | 0.4242 |
+| V1, ESM-2 + ESM-IF1 | 0.4602 | 0.4865 | 0.4697 |
 | MS, ESM-2 and pocket descriptors | 0.3928 | 0.4420 | 0.4196 |
 | V1, ESM-2 + ESM-IF1 + ProtT5, three-seed bag | 0.4795 | 0.4977 | 0.4684 |
 | MS, ESM-2 + ESM-IF1 + ProtT5, three-seed bag | 0.4794 | 0.4990 | 0.4729 |
 | Locked final ensemble, weights 0.1 / 0.1 / 0.4 / 0.4 | 0.4865 | 0.5041 | 0.4716 |
 
-The augmented representation accounts for most of the gain. The final mixture adds 0.0051 AUPRC over the strongest
-augmented member on TestSet300 and slightly decreases AUPRC on TestSetNew46 relative to that member. The development
-cross-fitted ensemble score is 0.4852, compared with 0.4825 for the augmented pair alone.
+Adding ESM-IF1 to V1 raises AUPRC by 0.0625 on the development folds, 0.0462 on TestSet300 and 0.0455 on TestSetNew46.
+The single available V1 comparison with ProtT5 uses the same seed and gives 0.4602, 0.4865 and 0.4697 without ProtT5
+versus 0.4645, 0.4889 and 0.4571 with ProtT5. The three-seed augmented values also include seed averaging, so their
+difference cannot be assigned to ProtT5 alone. The final mixture adds 0.0051 AUPRC over the strongest augmented member
+on TestSet300 and slightly decreases AUPRC on TestSetNew46 relative to that member. The development cross-fitted
+ensemble score is 0.4852, compared with 0.4825 for the augmented pair alone.
 
 ## Merged nucleic-acid task
 
