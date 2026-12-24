@@ -30,6 +30,20 @@ All models start from the amino-acid sequence alone: the structure is predicted 
 9. [Notes and known limitations](#9-notes-and-known-limitations)
 10. [Testing and license](#10-testing-and-license)
 
+## User quickstart
+
+After installing Conda, users can run the complete smoke check with two commands.
+
+```bash
+git clone https://github.com/MarkusKhoa/AdaBind_Project.git
+cd AdaBind_Project
+bash scripts/user_quickstart.sh data/AdaBind_data_v1.tar.gz
+```
+
+This creates the `AdaBind` environment, installs the package, validates the raw release, runs the language and split
+audits, and executes the synthetic test suite. Exact final-model and manuscript reproduction needs the additional
+checkpoint, feature-store, cache and baseline bundles described in [USER_QUICKSTART.md](USER_QUICKSTART.md).
+
 ---
 
 ## 1. Results at a glance
