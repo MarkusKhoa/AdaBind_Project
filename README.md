@@ -45,7 +45,8 @@ audits, and executes the synthetic test suite. Exact final-model and manuscript 
 checkpoint, feature-store, cache and baseline bundles described in [USER_QUICKSTART.md](USER_QUICKSTART.md).
 
 Reproducibility metadata is collected in [`CITATION.cff`](CITATION.cff), [`REPRODUCIBILITY_CHECKLIST.md`](REPRODUCIBILITY_CHECKLIST.md),
-and [`release_manifest.json`](release_manifest.json). Use the [public issue tracker](https://github.com/MarkusKhoa/AdaBind_Project/issues)
+[`docs/ENSEMBLE_ARCHITECTURE_AUDIT.md`](docs/ENSEMBLE_ARCHITECTURE_AUDIT.md), and [`release_manifest.json`](release_manifest.json).
+Use the [public issue tracker](https://github.com/MarkusKhoa/AdaBind_Project/issues)
 for installation or reproduction reports. The [Zenodo record](https://zenodo.org/records/24065041) is reserved, and its
 complete artifact upload is still pending.
 
