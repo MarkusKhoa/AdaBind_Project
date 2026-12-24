@@ -28,6 +28,7 @@ python scripts/audit_language.py --root .
 python scripts/audit_dataset_integrity.py --root data/zenodo_adabind_data_v1
 python -m pytest -q tests/
 python scripts/check_setup.py --base data/zenodo_adabind_data_v1
+python scripts/check_release.py --base data/zenodo_adabind_data_v1
 ```
 
 The dataset audit intentionally reports the known exact sequence shared by TestSet300 and TestSetNew46. This is a

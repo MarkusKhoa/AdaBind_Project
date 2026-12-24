@@ -109,7 +109,8 @@ checkpoints can be evaluated without retraining when the required data and featu
 conda env create -f environment.yml
 conda activate AdaBind
 python -m pip install -e ".[all,dev]"
-python scripts/check_setup.py
+python scripts/check_setup.py --base data/zenodo_adabind_data_v1
+python scripts/check_release.py --base data/zenodo_adabind_data_v1
 python scripts/audit_language.py --root .
 python -m pytest -q tests/
 ```
@@ -218,6 +219,7 @@ Verify the installation of the data before running anything else:
 
 ```bash
 python scripts/check_setup.py        # exit code 0 = all required inputs found; reports what is missing and where
+python scripts/check_release.py --base data/zenodo_adabind_data_v1  # reports raw, final-inference and manuscript tiers
 ```
 
 ### 4.2 Foundation models
