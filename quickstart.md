@@ -9,7 +9,8 @@ bash scripts/user_quickstart.sh data/AdaBind_data_v1.tar.gz
 ```
 
 The script creates or updates the `AdaBind` environment, installs the package, extracts the release data, checks the
-language audit, validates split integrity, checks the data layout and runs the synthetic test suite.
+language audit, validates split integrity, checks the data layout, runs the reproducibility checklist and Ruff, and
+runs the synthetic test suite.
 
 The current raw-input archive validates the data-loading and recomputation tier. The final-inference and manuscript
 tiers require the checkpoint, feature-store, cache and baseline bundles from the Drive or Zenodo release. Run the same

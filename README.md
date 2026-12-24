@@ -44,6 +44,11 @@ This creates the `AdaBind` environment, installs the package, validates the raw 
 audits, and executes the synthetic test suite. Exact final-model and manuscript reproduction needs the additional
 checkpoint, feature-store, cache and baseline bundles described in [USER_QUICKSTART.md](USER_QUICKSTART.md).
 
+Reproducibility metadata is collected in [`CITATION.cff`](CITATION.cff), [`REPRODUCIBILITY_CHECKLIST.md`](REPRODUCIBILITY_CHECKLIST.md),
+and [`release_manifest.json`](release_manifest.json). Use the [public issue tracker](https://github.com/MarkusKhoa/AdaBind_Project/issues)
+for installation or reproduction reports. The [Zenodo record](https://zenodo.org/records/24065041) is reserved, and its
+complete artifact upload is still pending.
+
 ---
 
 ## 1. Results at a glance
@@ -142,6 +147,7 @@ then repeat the editable install. The exact foundation-model revisions used for 
 | `dev` | `pytest` | tests |
 
 `requirements.txt` mirrors `pyproject.toml`; `requirements-app.txt` lists the versions verified for application use.
+The development extra also installs Ruff, which is run by the repository's continuous-integration workflow.
 The `numpy>=2` requirement is strict: the metal checkpoints store `numpy._core` arrays.
 
 **Environment for the manuscript analyses and figures.** The `environment.yml` file defines the environment used for
@@ -482,7 +488,10 @@ api.predict(ws, model="NA_PatchHG_Attention", features="...", split="TestSet300"
 ## 10. Testing and license
 
 ```bash
+ruff check src scripts tests
 python -m pytest -q tests/
+python scripts/check_reproducibility.py
 ```
 
-The tests run on synthetic data and need no downloads. Released under the [MIT License](LICENSE).
+The tests run on synthetic data and need no downloads. The reproducibility audit reports the archive as pending until the
+Zenodo release contains the complete artifact set. Released under the [MIT License](LICENSE).

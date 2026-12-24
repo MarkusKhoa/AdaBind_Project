@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use AdaBind, please cite the software and the associated manuscript."
+title: "AdaBind: Adaptive residue chemical and structural representations for protein binding site prediction"
+version: 0.1.0
+type: software
+repository-code: "https://github.com/MarkusKhoa/AdaBind_Project"
+license: MIT
+url: "https://github.com/MarkusKhoa/AdaBind_Project"
+keywords:
+  - protein binding site prediction
+  - cheminformatics
+  - protein language models
+  - hypergraph neural networks
+  - metal coordination
+authors:
+  - given-names: "Khoa D."
+    family-names: Pham
+  - given-names: Phi
+    family-names: Pham-Van-Hoang
+  - given-names: Kieng-Quan
+    family-names: Huynh
+  - given-names: "Tan Phat"
+    family-names: Huynh
+  - given-names: "Quoc-Dung Tran"
+    family-names: Huynh
+  - given-names: Ngoc-Thac
+    family-names: Pham
+  - given-names: Huong-Giang
+    family-names: Le
+  - given-names: "Hoang Dang Khoa"
+    family-names: Ta
+  - given-names: "Vu Duc"
+    family-names: Loi
+  - given-names: Jia
+    family-names: Wu
+  - given-names: Quang-Hien
+    family-names: Kha
+  - given-names: Kuei-Hung
+    family-names: Lai
+preferred-citation:
+  type: software
+  title: "AdaBind: Adaptive residue chemical and structural representations for protein binding site prediction"
+  authors:
+    - given-names: "Khoa D."
+      family-names: Pham
+    - given-names: Phi
+      family-names: Pham-Van-Hoang
+    - given-names: Kieng-Quan
+      family-names: Huynh
+  version: "0.1.0"
+  repository-code: "https://github.com/MarkusKhoa/AdaBind_Project"

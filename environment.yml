@@ -20,6 +20,7 @@ dependencies:
   - xgboost
   - pip:
       - pytest
+      - "ruff>=0.8,<1"
       - "transformers>=4.40,<5"
       - sentencepiece
       - protobuf

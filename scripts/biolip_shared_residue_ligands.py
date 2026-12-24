@@ -146,7 +146,6 @@ def main():
     res = pd.DataFrame(out)
     OUT.mkdir(parents=True, exist_ok=True)
     res.to_csv(OUT / "shared_residue_ligands.csv", index=False)
-    prot_cat = res.groupby("prot_id").category.agg(lambda s: "; ".join(sorted(set(s))))
     summ = pd.DataFrame({"residues": res.category.value_counts(),
                          "proteins_with_category": res.groupby("category").prot_id.nunique()})
     summ.to_csv(OUT / "shared_residue_summary.csv")
