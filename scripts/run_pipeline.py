@@ -2,7 +2,7 @@
 """Run pipeline stages from the command line (Colab terminal / VM). Every stage resumes from cache.
 
 Examples
-    python scripts/run_pipeline.py nuclear --stages final_models      # final model only (reuses checkpoints)
+    python scripts/run_pipeline.py nuclear --stages locked_models    # final model only (reuses checkpoints)
     python scripts/run_pipeline.py nuclear --stages features family mechanism
     python scripts/run_pipeline.py small --stages all
     python scripts/run_pipeline.py metal --stages all --policy one_se
