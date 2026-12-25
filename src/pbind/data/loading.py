@@ -44,7 +44,7 @@ def load_raw_frames(paths: Paths) -> dict[str, pd.DataFrame]:
 
 
 def backend_frames(paths: Paths, official_ids, labels=ALL_LABELS) -> dict[str, pd.DataFrame]:
-    """Frames of the GEAR store ({"train", "test300", "test46"}): Dev = official IDs in CSV order (the original
+    """Frames of the backend store ({"train", "test300", "test46"}): Dev = official IDs in CSV order (the original
     backend's store order, which fixes the training-batch order), external sets as in their CSVs."""
     frames = {"train": load_split_csv(paths.train_csv, labels), "test300": load_split_csv(paths.test300_csv, labels),
               "test46": load_split_csv(paths.test46_csv, labels)}

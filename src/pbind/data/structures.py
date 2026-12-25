@@ -265,7 +265,7 @@ def load_chain_residues(pdb: str | Path, seq: str) -> list:
     return rr
 
 
-# ------------------------------------------------------------------ GEAR-style raw-PDB access
+# ------------------------------------------------------------------ backend-compatible raw-PDB access
 # (used by the ESM/ATOM/CHEM/MECH1/MULTI2 ports: all chains, residues with CA, no renumbering)
 def safe_seq1(resname) -> str:
     from Bio.SeqUtils import seq1
@@ -309,7 +309,7 @@ def validate_feature_alignment(pid: str, csv_seq: str, residues, min_identity: f
 
 
 def resolve_predicted_pdb(paths: Paths, pid: str, split: str | None = None) -> Path:
-    """ESMFold PDB of a protein (same search order as the GEAR backend).
+    """ESMFold PDB of a protein using the compatible search order.
 
     Falls back to the exact chain-A copy from ``cache/shared_exact_pdb_v1.tar.gz`` when the raw
     file is missing or empty (some Drive uploads are 0-byte files).

@@ -25,12 +25,12 @@ REQUIRED = {
     "esmFold_pdb_files": "structures every structural feature is built from",
 }
 OPTIONAL = {
-    "cache": "GEAR caches; rebuilt by scripts/precompute_features.py when absent",
+    "cache": "feature caches; rebuilt by scripts/precompute_features.py when absent",
     "shared_exact_pdb_archive": "chain-A copies matching each sequence; rebuilt on demand",
     "experimental_pdb": "only for the experimental-structure ablation",
     "baseline_reproduction_master_v6": "bindEmbed21DL / bindNode24 predictions, for the comparison tables",
-    "backend:GEAR_ULTIMATE_OTHER_BINDINGS": "original backend; the native port is the default and needs none",
-    "backend:GEAR_ULTIMATE": "original backend; the native port is the default and needs none",
+    "backend:GEAR_ULTIMATE_OTHER_BINDINGS": "optional Drive backend; the native backend is the default",
+    "backend:GEAR_ULTIMATE": "optional Drive backend; the native backend is the default",
 }
 # extra paths check_inputs() does not cover but the folds and the final models do
 EXTRA_REQUIRED = {

@@ -1,4 +1,4 @@
-"""Metal-binding inference with the Dev-locked GEAR model.
+"""Metal-binding inference with the Dev-locked residue model.
 
 Default model = the locked result of GEAR_METAL_ONLY_ULTIMATE_V2:
 MLP on ESM + ATOM + CHEM + MULTI2 (1377-d), 5 official-fold models, ensemble = mean.

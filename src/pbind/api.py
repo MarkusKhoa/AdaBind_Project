@@ -22,10 +22,10 @@
 features  "A+B+C" string or list; tokens = blocks, feature-group names (MULTI2, MECH1, ...) or descriptive aliases
           (Atomic, Chem, Structure, SeqCtx). Task blocks (NA_*, SM_*) are built and attached on demand.
 model     any name in ``pbind.models.registry`` or a task alias (NA_PatchHG_Attention, PatchResidualFusion, ...).
-**train   training overrides: GearConfig fields for residue/tree models (neural_epochs, lr, dropout, ...),
+**train   training overrides: residue-trainer fields for residue/tree models (neural_epochs, lr, dropout, ...),
           TrainConfig fields for fusion/group models (epochs, lr, batch, ...). Overrides get their own run folder.
 
-Nothing here re-implements training: every call routes to the existing runner of the model's kind (GEAR residue
+Nothing here re-implements training: every call routes to the existing runner of the model's kind (residue
 trainer / local fusion CV / group hypergraph CV), so caches, seeds, fold checkpoints and file names remain stable.
 Selection stays Dev-only: ``cross_validate`` touches DevSet1010 only; the external sets are
 used by ``train_final`` / ``predict``.
@@ -106,7 +106,7 @@ def cross_validate(ws: Workspace, model: str, features, *, name: str | None = No
 def train_final(ws: Workspace, model: str, features, *, name: str | None = None, run_version: str | None = None,
                 bank: str = "v1", modalities=None, force: bool = False, **train) -> Experiment:
     """Five official-fold models (weights kept), their mean evaluated once on TestSet300 / TestSetNew46 at 0.5 and
-    at the Dev-OOF threshold (residue/tree: F1-optimal, as GEAR; fusion/group: MCC-optimal, as nuclear/small)."""
+    at the Dev-OOF threshold (residue/tree: F1-optimal; fusion/group: MCC-optimal, as nuclear/small)."""
     spec, blocks, rep = _resolve(ws, model, features, name)
     if spec.kind in ("residue", "tree"):
         _require_backend_model(ws, spec)
@@ -194,7 +194,7 @@ def _require_backend_model(ws: Workspace, spec: ModelSpec) -> None:
         raise RuntimeError(f"{spec.name}: registered models need the native backend (open_workspace(backend='native'))")
 
 
-# ------------------------------------------------------------------ residue / tree models (GEAR trainer)
+# ------------------------------------------------------------------ residue / tree models
 def _residue_cv(ws, spec, blocks, rep, run_version, train) -> Experiment:
     _require_backend_model(ws, spec)
     rv = _run_version(ws, "cv", train, run_version)

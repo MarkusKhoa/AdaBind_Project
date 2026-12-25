@@ -10,7 +10,7 @@
 #   pbind_esmfold_pdb.zip     -> <BASE>/esmFold_pdb_files/    ESMFold structures              REQUIRED
 #   pbind_final_model.zip     -> <BASE>/final_model/          80 trained checkpoints           INFERENCE ONLY
 #   pbind_feature_store.zip   -> <BASE>/feature_store/        29 precomputed blocks             OPTIONAL
-#   pbind_cache.zip           -> <BASE>/cache/                GEAR cache                        OPTIONAL
+#   pbind_cache.zip           -> <BASE>/cache/                feature cache                    OPTIONAL
 #   foundation_models.zip     -> <REPO>/model_weights/        ESM-2 / ProtT5 / ESM-IF / ESMFold INFERENCE ONLY
 #
 # BASE defaults to <repo>/data, following pbind.paths.resolve_paths.

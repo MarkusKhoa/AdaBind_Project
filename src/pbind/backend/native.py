@@ -1,11 +1,11 @@
-"""Native backend: the subset of GEAR ``gear_ultimate`` that the final models need, implemented in pbind.
+"""Native backend: the compatible subset of the Drive residue backend needed by the final models.
 
 Exposes the same interface the pipelines call on the Drive backend (``ws.gear.core / suite / reporting``),
 so nothing else changes. Feature caches use the original file names under ``cache/spatial_revamp/``,
 so caches computed by either backend are interchangeable.
 
 Not ported (use ``open_workspace(..., backend="gear")`` with the Drive package): EVO/MSA, graph
-experiments, historical KAN protocol, the old GEAR_ULTIMATE grids.
+experiments, historical KAN protocol, the historical Drive grids.
 """
 from __future__ import annotations
 
@@ -343,7 +343,7 @@ def run_grid(ctx: Context, representations, models=None, comparisons=None):
                     ctx.paths["ensemble_root"] / f"{model_name}__{_safe(rep)}__{dname}.csv.gz", index=False,
                     compression="gzip")
     fold_df = pd.DataFrame(fold_rows)
-    if prev is not None:  # keep other configs' rows (original GEAR append semantics)
+    if prev is not None:  # keep other configs' rows (original backend append semantics)
         fold_df = pd.concat([prev[prev.config_hash.astype(str) != str(run_hash)], fold_df], ignore_index=True)
     fold_df.to_csv(root / "fold_metrics.csv", index=False)
     fold_df = fold_df[fold_df.config_hash.astype(str) == str(run_hash)]

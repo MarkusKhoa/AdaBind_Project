@@ -1,4 +1,4 @@
-"""AA (20) / SPATIAL (112) / LOCAL (8) blocks (port of GEAR ``gear_structure``).
+"""AA (20) / SPATIAL (112) / LOCAL (8) structure blocks.
 
 SPATIAL: per Cβ shell (0-4, 4-6, 6-8, 8-10 Å) AA counts + total + long-range counts, nearest distance
 per AA type (cap 12 Å), neighbour distance / sequence-separation summaries.
@@ -25,7 +25,7 @@ SPATIAL_MAX_RADIUS = SHELL_EDGES[-1]
 LONG_RANGE_SEQ_SEP = 12
 NEAREST_DISTANCE_CAP = 12.0
 SPATIAL_DIM, LOCAL_DIM = 112, 8
-# Column names (same as gear_structure).
+# Column names follow the compatible structure-cache schema.
 FEATURE_NAMES = {
     "AA": [f"focal_AA_{a}" for a in AA20],
     "SPATIAL": [n for lo, hi in SHELL_PAIRS for n in

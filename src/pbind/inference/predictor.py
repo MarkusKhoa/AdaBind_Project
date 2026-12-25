@@ -5,7 +5,7 @@
     result = P.predict(sequence, "metal", pdb=pdb_text)               # residue-level prediction dictionary
 
 Every step reproduces the training pipeline:
-  * structure  the ESMFold PDB as given (GEAR blocks: ATOM/CHEM/MULTI2/ACCESS) and its exact-sequence chain-A copy
+  * structure  the ESMFold PDB as given (standard blocks: ATOM/CHEM/MULTI2/ACCESS) and its exact-sequence chain-A copy
                (NA_* / SM_* blocks, patch / pocket banks), exactly like the training caches;
   * embeddings ESM-2 (fp32 forward, stored fp16), ProtT5 (fp16 on GPU / fp32 on CPU, stored fp16), ESM-IF (512-d,
                computed by the caller in its own environment, see REPRODUCIBILITY.md, or in-process when

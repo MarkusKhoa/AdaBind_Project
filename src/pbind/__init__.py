@@ -8,8 +8,8 @@ api                    one-call experiments: pick features + model by name (cros
 paths, constants       where data lives, fixed dataset/task constants
 utils/                 cache helpers (every expensive step goes through them), torch helpers
 data/                  CSV splits, official bindNode24 folds, exact-sequence PDB normalization
-backend/               native port of the GEAR backend (default) + adapter for the Drive `gear_ultimate` package
-features/              feature registry (@feature_group) + feature store; GEAR blocks, nuclear NA_*, small SM_*
+backend/               native backend (default) + adapter for the optional Drive backend package
+features/              feature registry (@feature_group) + feature store; standard blocks, nuclear NA_*, small SM_*
 groups/                residue groups for hypergraphs (nuclear surface patches, small pockets)
 models/                model registry (@register_model): residue MLP/KAN, fusion MLPs, hypergraphs, losses
 training/              modality packs, datasets, resume-safe CV trainers

@@ -1,4 +1,4 @@
-"""Smoke tests on synthetic proteins (no Drive, no GEAR backend needed).
+"""Smoke tests on synthetic proteins (no Drive or optional backend needed).
 
     pytest -q tests/
 """

@@ -14,7 +14,7 @@ Using it = picking columns:
 
 Filling it: ``build_feature_store(paths, frames, groups)`` calls the functions registered in
 ``pbind.features.api.FEATURE_GROUPS`` (``@feature_group``) for every split whose block files are missing.
-Proteins already present in an original GEAR backend cache (``legacy_cache``) are imported instead of recomputed.
+Proteins already present in a compatible backend cache (``legacy_cache``) are imported instead of recomputed.
 Every block must have exactly one row per residue of the (max 1000-residue) sequence; a shorter block aborts
 the export instead of silently misaligning rows.
 """

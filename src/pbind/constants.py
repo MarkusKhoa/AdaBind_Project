@@ -11,7 +11,7 @@ SPLITS = (DEV, TEST300, TEST46)
 EXTERNAL_SPLITS = (TEST300, TEST46)
 SPLIT_SIZES = {DEV: 1010, TEST300: 300, TEST46: 46}
 
-# GEAR backend store keys.
+# Backend store keys.
 STORE_KEY = {DEV: "train", TEST300: "test300", TEST46: "test46"}
 SPLIT_OF_STORE = {v: k for k, v in STORE_KEY.items()}
 # Directory aliases used by older caches.
@@ -33,7 +33,7 @@ HYDROPATHY = {
     "R": -4.5, "S": -0.8, "T": -0.7, "V": 4.2, "W": -0.9, "Y": -1.3,
 }
 
-# Feature blocks provided by the GEAR backend.
+# Standard feature blocks provided by the backend.
 GEAR_BLOCK_DIMS = {
     "AA": 20, "ESM": 1280, "SPATIAL": 112, "LOCAL": 8, "ATOM": 15, "CHEM": 24,
     "ACCESS": 10, "SHELL2": 12, "ENV": 8, "CONF": 4,

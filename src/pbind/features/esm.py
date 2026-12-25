@@ -1,4 +1,4 @@
-"""ESM-2 residue embeddings (port of GEAR ``gear_structure.ensure_esm_cache``).
+"""ESM-2 residue embeddings using the compatible structure-cache interface.
 
 facebook/esm2_t33_650M_UR50D (HuggingFace, downloaded on first use), fp32 forward, mean of the last two
 hidden layers, BOS/EOS removed, stored as float16 (L, 1280). Sequences are truncated to ``max_residues``.

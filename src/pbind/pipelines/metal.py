@@ -1,8 +1,8 @@
-"""Metal binding (GEAR_METAL_ONLY_ULTIMATE_V2 + GEAR_ULTIMATE_METAL_BINDING).
+"""Metal binding using the locked metal release and optional Drive backend.
 
-Features and the standardized MLP/KAN/XGBoost trainer live in the GEAR backend;
+Features and the standardized MLP/KAN/XGBoost trainer live in the optional Drive backend;
 this module only orders the Dev-only decisions and writes the decision records.
-Workspace: ``open_workspace("metal")`` (prefers the GEAR_ULTIMATE backend copy).
+Workspace: ``open_workspace("metal")`` (prefers the Drive backend copy).
 """
 from __future__ import annotations
 
@@ -227,11 +227,11 @@ def run_all(ws: Workspace, policy: str = "best_mean", graph: bool = False) -> di
     return out
 
 
-# ------------------------------------------------------------------ GEAR_ULTIMATE_METAL_BINDING grids
+# ------------------------------------------------------------------ optional Drive backend grids
 def ultimate_grid(ws: Workspace, which: str, models=("MLP",)):
-    """Re-run one of the original GEAR_ULTIMATE grids:
+    """Re-run one of the original Drive backend grids:
     which = standardized_13 | mechanistic | final_focused | no_esm | evo_full."""
-    _gear_only(ws, "GEAR_ULTIMATE grids")
+    _gear_only(ws, "Drive backend grids")
     s = ws.gear.suite
     grids = {"standardized_13": (s.STANDARDIZED_13, None), "mechanistic": (s.MECHANISTIC_GRID, s.MECHANISTIC_COMPARISONS),
              "final_focused": (s.FINAL_COMPARISON_REPS, None), "no_esm": (s.NO_ESM_GRID, None),

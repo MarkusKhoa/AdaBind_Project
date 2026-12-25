@@ -18,12 +18,12 @@ combines ligand-specific structural descriptors with a residue-to-candidate hype
 The Python package remains `pbind` for compatibility. The active pipeline modules use descriptive names for the core
 candidate hypergraph, message-context ablation, multi-scale models and locked inference profile.
 
-## User quickstart
+## Quickstart
 
 ```bash
 git clone https://github.com/MarkusKhoa/AdaBind_Project.git
 cd AdaBind_Project
-bash scripts/user_quickstart.sh data/AdaBind_data_v1.tar.gz
+bash scripts/quickstart.sh data/AdaBind_data_v1.tar.gz
 ```
 
 The command creates or updates the `AdaBind` Conda environment, installs the package, validates the release layout,

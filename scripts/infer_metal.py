@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Metal-binding inference with the locked GEAR model (MLP, ESM+ATOM+CHEM+MULTI2, 5-fold ensemble).
+"""Metal-binding inference with the locked residue model (MLP, ESM+ATOM+CHEM+MULTI2, 5-fold ensemble).
 Default weights: <BASE>/final_model/metal/mlp (no training).
 
     python scripts/infer_metal.py                        # TestSet300

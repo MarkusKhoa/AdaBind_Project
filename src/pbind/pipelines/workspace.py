@@ -1,4 +1,4 @@
-"""Workspace = everything a pipeline stage needs (paths, splits, folds, GEAR context, device, task).
+"""Workspace = everything a pipeline stage needs (paths, splits, folds, backend context, device, task).
 
     ws = open_workspace("nuclear")      # mounts Drive in Colab, loads splits/folds/backend context
     ws.state                            # results of finished stages (filled by pipeline functions)
@@ -59,7 +59,7 @@ class Workspace:
 
     def require_backend(self):
         if self.ctx is None:
-            raise RuntimeError("This stage needs the GEAR backend: open_workspace(..., with_backend=True)")
+            raise RuntimeError("This stage needs a backend: open_workspace(..., with_backend=True)")
 
 
 def open_workspace(task: str = "nuclear", base=None, local=None, with_backend: bool = True,

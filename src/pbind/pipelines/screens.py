@@ -1,4 +1,4 @@
-"""Stage: Dev-only feature screens with the SAME GEAR MLP (representation discovery + lock)."""
+"""Stage: Dev-only feature screens with the same residue trainer (representation discovery + lock)."""
 from __future__ import annotations
 
 import pandas as pd

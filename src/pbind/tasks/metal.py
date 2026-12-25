@@ -1,4 +1,4 @@
-"""Metal binding: coordination chemistry (GEAR backend owns features + trainer)."""
+"""Metal binding: coordination chemistry with the standard feature and residue trainer."""
 from ..constants import GEAR_BLOCK_DIMS, MECH1, MULTI2
 
 LABEL = "metal_binding"
@@ -75,7 +75,7 @@ RUN_VERSIONS = {
     "final": "metal_v2_06_final_locked_external",
 }
 
-# Original GEAR_ULTIMATE_METAL_BINDING release run versions
+# Original metal release run versions
 ULTIMATE_RUN_VERSIONS = {
     "context": "ultimate_context_v1",
     "standardized_13": "ultimate_standardized_13_v1",

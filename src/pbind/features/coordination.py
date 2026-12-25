@@ -1,4 +1,4 @@
-"""ATOM (15) and CHEM (24) metal-coordination blocks (port of GEAR ``gear_core``).
+"""ATOM (15) and CHEM (24) metal-coordination blocks.
 
 ATOM: geometry around canonical donor atoms (Cys SG, His ND1/NE2, Asp OD1/OD2, Glu OE1/OE2):
       donor counts/distances, best candidate metal centre (2.10 Å two-sphere circles), clearance, angles.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Check the repository against the public reproducibility checklist seven-question checklist."""
+"""Check the repository against the public reproducibility checklist."""
 
 from __future__ import annotations
 

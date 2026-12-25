@@ -50,4 +50,4 @@ conda run -n "$ENV_NAME" python "$REPO/scripts/check_reproducibility.py"
 conda run -n "$ENV_NAME" ruff check "$REPO/src" "$REPO/scripts" "$REPO/tests"
 conda run -n "$ENV_NAME" python -m pytest -q "$REPO/tests"
 
-echo "User quickstart completed for $INPUT"
+echo "Quickstart completed for $INPUT"

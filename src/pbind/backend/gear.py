@@ -1,4 +1,4 @@
-"""Adapter for the GEAR ``gear_ultimate`` backend that lives on Drive.
+"""Adapter for the optional Drive backend package.
 
 The backend owns: ESM-2 / SPATIAL / LOCAL / ATOM / CHEM / MECH1 / MULTI2 / SEQCTX
 caches, EVO48 (MSA) caches, the standardized MLP/KAN/XGBoost trainer used for
@@ -7,7 +7,7 @@ KAN experiments. pbind never re-implements those; it loads the backend from
 Drive and talks to its stores through the helpers below.
 
 Two backend copies exist on Drive:
-  * ``GEAR_ULTIMATE``                — metal lineage (v1.0.0)
+  * ``GEAR_ULTIMATE``                — metal release lineage (v1.0.0)
   * ``GEAR_ULTIMATE_OTHER_BINDINGS`` — adds ``label_column`` (nuclear / small)
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ def find_gear_dir(paths: Paths, prefer: Iterable[str] = OTHER_FIRST) -> Path:
             d = root / name
             if (d / "gear_ultimate").exists():
                 return d
-    raise FileNotFoundError(f"GEAR backend not found under {list(prefer)} in {roots}")
+    raise FileNotFoundError(f"Drive backend not found under {list(prefer)} in {roots}")
 
 
 def load_gear(paths: Paths, prefer: Iterable[str] = OTHER_FIRST, install_requirements: bool = True,
@@ -67,7 +67,7 @@ def load_gear(paths: Paths, prefer: Iterable[str] = OTHER_FIRST, install_require
             setattr(ns, m.replace("gear_", ""), importlib.import_module(f"gear_ultimate.{m}"))
         except ImportError as e:  # optional modules (legacy) may be missing
             setattr(ns, m.replace("gear_", ""), None)
-            print(f"[gear] optional module {m} unavailable: {e!r}")
+            print(f"[drive-backend] optional module {m} unavailable: {e!r}")
     ns.mech = ns.mechanistic
     ns.evo = ns.evolution
     ns.has_kan = bool(getattr(ns.core, "HAS_KAN", False))
@@ -77,7 +77,7 @@ def load_gear(paths: Paths, prefer: Iterable[str] = OTHER_FIRST, install_require
 
 
 def load_backend(paths: Paths, kind: str = "native", prefer: Iterable[str] = OTHER_FIRST, **kw) -> SimpleNamespace:
-    """kind="native": pbind's own port (no Drive package needed); kind="gear": the Drive gear_ultimate package."""
+    """kind="native": pbind's own backend (no Drive package needed); kind="gear": the optional Drive backend package."""
     if kind == "native":
         from .native import load_native
 
@@ -97,7 +97,7 @@ def prepare_context(gear, paths: Paths, label: str, run_version: str, models=("M
     if "label_column" in inspect.signature(gear.suite.prepare_context).parameters:
         params["label_column"] = label
     elif label != "metal_binding":
-        raise RuntimeError(f"Backend at {gear.dir} has no label_column; use GEAR_ULTIMATE_OTHER_BINDINGS.")
+        raise RuntimeError(f"Backend at {gear.dir} has no label_column; use the binding-aware Drive backend.")
     return gear.suite.prepare_context(**params)
 
 

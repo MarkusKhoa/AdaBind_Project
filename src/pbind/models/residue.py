@@ -1,6 +1,6 @@
-"""Per-residue classifiers of the GEAR standardized trainer (input = concatenated feature blocks, (N, d)).
+"""Per-residue classifiers of the standardized trainer (input = concatenated feature blocks, (N, d)).
 
-State-dict keys are those of the original ``gear_core`` classes, so old and new checkpoints load both ways.
+State-dict keys follow the compatible backend classes, so old and new checkpoints load both ways.
 """
 from __future__ import annotations
 

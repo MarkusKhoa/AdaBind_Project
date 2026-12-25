@@ -11,7 +11,7 @@ nothing else needs to know how a block is computed.
 needs = "sequence"   uses only ``p.sequence``
         "structure"  uses ``p.residues`` (PDB parsed + aligned to the CSV sequence) or ``p.pdb``
         "batch"      ``fn(proteins, opts) -> {pid: {block: arr}}`` over a whole split (e.g. ESM-2 on GPU)
-structure = "esmfold"        ``p.pdb`` = the ESMFold file (GEAR blocks)
+structure = "esmfold"        ``p.pdb`` = the ESMFold file (standard structure blocks)
             "exact_chain_a"  ``p.pdb`` = the exact-sequence chain-A copy (nuclear / small blocks)
 
 optional = True keeps the group OUT of the default build: it is only computed when named explicitly
@@ -53,7 +53,7 @@ class Protein:
 
     @cached_property
     def residues(self) -> list:
-        """PDB residues aligned to ``sequence`` (same parsing + identity check as the GEAR backend)."""
+        """PDB residues aligned to ``sequence`` with the compatible parsing and identity check."""
         from ..data.structures import parse_protein_residues, validate_feature_alignment
 
         if self.pdb is None:

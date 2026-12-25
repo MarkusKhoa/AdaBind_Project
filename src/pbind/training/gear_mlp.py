@@ -1,4 +1,4 @@
-"""Standardized residue trainer of the GEAR backend (port of ``gear_core``) for every ``kind="residue"`` model of
+"""Standardized residue trainer for every ``kind="residue"`` model of
 ``pbind.models.registry`` (MLP, KAN, user models) and for XGBoost (``kind="tree"``).
 
 Used for every same-MLP feature screen and for the final metal model.

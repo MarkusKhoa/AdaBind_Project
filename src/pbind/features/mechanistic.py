@@ -1,4 +1,4 @@
-"""Mechanism-first blocks (port of GEAR ``gear_mechanistic``). All label-independent.
+"""Mechanism-first blocks. All are label-independent.
 
 MECH1  = ACCESS(10) + SHELL2(12) + ENV(8) + CONF(4)
 MULTI2 = METALSPEC(18) + ELEC3D(8) + TOPO(12) + SOLV(10) + SEQMOTIF(10)
@@ -44,7 +44,7 @@ METAL_PROTO = {
     "Cu": {"r0": 2.05, "coord": 4.0, "weights": {"O": 0.65, "N": 1.00, "S": 0.95}},
 }
 
-# Column names (same as gear_mechanistic).
+# Column names follow the compatible mechanism-cache schema.
 FEATURE_NAMES = {
     "ACCESS": ["other_heavy_count_3A", "other_heavy_count_4A", "other_heavy_count_6A", "other_heavy_count_8A",
                "nearest_other_heavy_A", "other_residue_count_6A", "other_residue_count_8A",

@@ -93,7 +93,7 @@ def baseline_full_rows(df: pd.DataFrame, methods=DIRECT_METHODS) -> pd.DataFrame
 
 
 def prior_gear_controls(paths: Paths, label: str, runs) -> pd.DataFrame:
-    """cv_summary.csv of earlier GEAR runs for this label, if present."""
+    """cv_summary.csv of earlier backend runs for this label, if present."""
     frames = []
     for run in runs:
         fp = paths.results / run / label / "cv_summary.csv"

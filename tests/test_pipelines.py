@@ -1,4 +1,4 @@
-"""End-to-end pipeline test on a fake Drive layout + fake GEAR backend (tests/fake_gear).
+"""End-to-end pipeline test on a fake Drive layout + compatible backend (tests/fake_gear).
 
 Exercises the core workspace, feature, hypergraph, message-ablation, multiscale and metal stages,
 then re-runs stages to check that everything is reused from cache.

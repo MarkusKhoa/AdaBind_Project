@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pbind"
 version = "0.1.0"
-description = "Residue-level metal / nucleic-acid / small-molecule binding-site prediction (GEAR lineage)"
+description = "Residue-level metal, nucleic-acid and small-molecule binding-site prediction"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=2",   # the metal checkpoints pickle numpy._core arrays

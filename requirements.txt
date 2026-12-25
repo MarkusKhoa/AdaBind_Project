@@ -10,5 +10,5 @@ transformers      # [esm] ESM-2 650M embeddings (weights downloaded from Hugging
 mdtraj            # [structure] LOCAL block (DSSP / torsions / SASA)
 xgboost           # [xgboost] optional: XGBoost family in the metal screens
 # pykan           # [kan] optional: KAN family in the metal screens
-# The Drive `gear_ultimate` package is NOT required (backend="native" is the default);
-# it is only needed for EVO / graph / old GEAR_ULTIMATE grids via open_workspace(..., backend="gear").
+# The optional Drive backend package is not required (backend="native" is the default).
+# It is needed only for EVO, graph and historical grid workflows.

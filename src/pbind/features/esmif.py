@@ -3,7 +3,7 @@
 NOTE — there are two different ESM-IF caches in this project, and they are not interchangeable:
 
     ESMIF      <BASE>/cache/{gear_metal_v3,nuclear_ultimate_v1}/esmif_v1/<split>/esm_if/<pid>.npy
-               float32, attached by ``backend.gear.attach_esmif_if_cached``; used by the metal screens.
+               float32, attached by the backend cache adapter; used by the metal screens.
     ESMIF_EF   <BASE>/cache/gear_metal_v3/esmif_esmfold_v1/<split>/esm_if/<pid>.npy
                float16, the block used by the augmented nuclear and small profiles. "EF" = the ESMFold chain-A
                structures, which is what this module builds.

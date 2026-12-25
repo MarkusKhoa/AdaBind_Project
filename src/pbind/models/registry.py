@@ -1,14 +1,14 @@
 """Model registry: every trainable model is one named entry; experiments pick it by name.
 
 kind      input                                         trained by
-residue   one residue = concatenated feature blocks     GEAR standardized trainer (8-protein batches, train-only
+    residue   one residue = concatenated feature blocks     standardized trainer (8-protein batches, train-only
                                                         standardizer, BCE pos_weight, early stop on val AUPRC)
-tree      same as residue                               XGBoost (GEAR settings)
+    tree      same as residue                               XGBoost (standardized settings)
 fusion    blocks grouped into modalities                local 5-fold CV trainer (training/local_cv.py)
 group     modalities + patch/pocket groups (hypergraph) group 5-fold CV trainer (training/group_cv.py)
 
 ``build`` signature per kind:
-    residue  build(d: int, cfg: GearConfig, seed: int) -> nn.Module   ((N, d) -> (N,) logit, or (N, 2) if "softmax2")
+    residue  build(d: int, cfg, seed: int) -> nn.Module   ((N, d) -> (N,) logit, or (N, 2) if "softmax2")
     fusion   build(dims: dict[str, int], task: TaskSpec) -> nn.Module
     group    build(dims: dict[str, int], static_dim: int, task: TaskSpec) -> nn.Module
     tree     no build (the trainer constructs the booster)
@@ -39,8 +39,8 @@ class ModelSpec:
     kind: str
     build: Callable | None
     output: str = "logit"  # residue: "logit" (sigmoid, BCE) | "softmax2" (2-class softmax, CE)
-    seed_offset: int = 0  # GEAR fold seed = cfg.seed + fold + 1000 * seed_offset
-    batch_attr: str = "proteins_per_batch_mlp"  # GearConfig field with the proteins per batch
+    seed_offset: int = 0  # fold seed = cfg.seed + fold + 1000 * seed_offset
+    batch_attr: str = "proteins_per_batch_mlp"  # configuration field with the proteins per batch
     description: str = ""
 
 
@@ -96,13 +96,13 @@ def list_models(kind: str | None = None) -> pd.DataFrame:
 
 
 # ====================================================================== built-in models
-# residue / tree: the GEAR model families (seed offsets 1 / 2 / 3 are the original backend's)
-register_model("MLP", "residue", seed_offset=1, description="GEAR ResidueMLP: d -> 256 -> 64 -> 1")(
+# residue / tree model families (seed offsets 1 / 2 / 3 preserve the release protocol)
+register_model("MLP", "residue", seed_offset=1, description="ResidueMLP: d -> 256 -> 64 -> 1")(
     lambda d, cfg, seed: ResidueMLP(d, cfg.dropout))
 register_model("KAN", "residue", output="softmax2", seed_offset=2, batch_attr="proteins_per_batch_kan",
                description="Linear(d, 32) -> KAN [32, 8, 2] (needs pykan)")(
     lambda d, cfg, seed: ResidueKAN(d, seed))
-register_model("XGBoost", "tree", seed_offset=3, description="XGBoost hist, GEAR settings")(None)
+register_model("XGBoost", "tree", seed_offset=3, description="XGBoost hist, release settings")(None)
 
 # fusion: the nuclear/small core architecture screen
 register_model("ConcatMLP", "fusion", description="concatenate modalities -> MLP")(lambda dims, task: ConcatMLP(dims))

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use AdaBind, please cite the software and the associated manuscript."
+message: "If you use AdaBind, please cite this software release."
 title: "AdaBind: Adaptive residue chemical and structural representations for protein binding site prediction"
 version: 0.1.0
 type: software
