@@ -124,13 +124,13 @@ def all_blocks() -> list[str]:
     return [b for g in FEATURE_GROUPS.values() for b in g.blocks]
 
 
-# Representation names used by the notebooks (e.g. "ESM+Atomic+Chem+MULTI2").
+# Representation names used by the public API (e.g. "ESM+Atomic+Chem+MULTI2").
 ALIASES = {"Atomic": ["ATOM"], "Chem": ["CHEM"], "Structure": ["SPATIAL", "LOCAL"], "SeqCtx": ["SEQCTX"]}
 
 
 def resolve_blocks(features) -> list[str]:
     """Blocks of a feature request: "ESM+Atomic+Chem+MULTI2", ["ESM", "MECH1"], ["ESM", "ATOM", ...].
-    Tokens may be blocks, group names (expanded to their blocks) or notebook aliases (Atomic, Chem, ...);
+    Tokens may be blocks, group names (expanded to their blocks) or descriptive aliases (Atomic, Chem, ...);
     unknown tokens are kept as-is (blocks attached outside the store, e.g. NA_* / SM_* / EVO)."""
     tokens = features.split("+") if isinstance(features, str) else list(features)
     out = []

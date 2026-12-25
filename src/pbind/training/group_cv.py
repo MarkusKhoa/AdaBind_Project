@@ -1,7 +1,7 @@
 """Protein-level patch/pocket hypergraph training: official-fold CV, resume-safe.
 
-Covers V1 (GroupHypergraph, plain weighted BCE) and V2 (GroupMessageV2,
-protein-balanced BCE ± hard-negative ranking) with the same loop.
+Covers the core candidate-context model and the message-context ablation model
+with the same training loop.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader
 
 from ..data.folds import fold_frames, scatter_fold_predictions
 from ..data.loading import concat_labels, n_residues
-from ..models.hypergraph import GroupHypergraph, GroupMessageV2
+from ..models.hypergraph import GroupHypergraph, GroupContextMessage
 from ..models.losses import sqrt_pos_weight, v2_loss
 from ..utils.cache import FoldArtifacts
 from ..utils.torch_utils import free_gpu, seed_everything, to_device
@@ -26,7 +26,7 @@ from .loop import CVResult, TrainConfig, fit_early_stopping
 
 @dataclass(frozen=True)
 class LossConfig:
-    kind: str = "bce"  # "bce" (V1) | "v2" (protein-balanced, optional hard-negative)
+    kind: str = "bce"  # weighted BCE or protein-balanced loss with optional hard-negative ranking
     hardneg: bool = False
     lam: float = 0.20
     margin: float = 0.50
@@ -36,7 +36,7 @@ class LossConfig:
 
 def _forward(model, b, aux=False):
     args = (b["mods"], b["edge_res"], b["edge_group"], b["group_feat"])
-    if isinstance(model, GroupMessageV2):
+    if isinstance(model, GroupContextMessage):
         return model(*args, return_aux=True) if aux else model(*args)
     out = model(*args)
     return (out, {}) if aux else out
@@ -80,7 +80,7 @@ def train_group_fold(make_model: Callable, tr_ds, va_ds, collate, fold: int, cfg
 
     def validate(m):
         p, y, gate = predict_groups(m, va_ds, collate, cfg.batch, device)
-        return float(average_precision_score(y, p)), ({"gate": gate} if isinstance(m, GroupMessageV2) else {})
+        return float(average_precision_score(y, p)), ({"gate": gate} if isinstance(m, GroupContextMessage) else {})
 
     def extra(m):
         return {"alpha": m.alpha} if isinstance(m, GroupHypergraph) else {}
@@ -96,7 +96,7 @@ def run_group_cv(name: str, make_model: Callable, make_dataset: Callable, collat
     """5-fold CV of one hypergraph model.
 
     ``meta`` must contain the keys that make a cached fold valid (e.g. representation,
-    and code_version for V2); ``n_val`` is checked automatically.
+    and code_version); ``n_val`` is checked automatically.
     ``make_dataset(df) -> GroupProteinDataset``.
     """
     oof = np.full(n_residues(dev_df), np.nan, dtype=np.float32)

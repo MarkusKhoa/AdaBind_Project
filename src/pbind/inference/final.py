@@ -4,8 +4,8 @@
       manifest.json                       profiles (final / lite), members, weights, thresholds, sha1 of every file
       metal/mlp_esmif/                    MLP on ESM+ATOM+CHEM+MULTI2+ESM-IF, 5 folds            final
       metal/mlp/                          MLP on ESM+ATOM+CHEM+MULTI2, 5 folds                    lite
-      nuclear|small/v1/, ms/              original V1 / MS hypergraphs, fold{1..5}.pt + _val.npy + .json
-      nuclear|small/{v1,ms}_esmif_prott5_s{0,1,2}/   V1 / MS hypergraph + ESMIF_EF + PROTT5, 3 seeds
+      nuclear|small/v1/, ms/              core and multi-scale hypergraphs, fold{1..5}.pt + _val.npy + .json
+      nuclear|small/{v1,ms}_esmif_prott5_s{0,1,2}/   augmented hypergraphs with ESMIF_EF + PROTT5, 3 seeds
 
 Profiles (residue probability = sum_i w_i * mean over the term's seeds of the mean over its 5 folds, terms in order):
 
@@ -14,9 +14,9 @@ Profiles (residue probability = sum_i w_i * mean over the term's seeds of the me
            small   0.1 v1 + 0.1 ms + 0.4 v1_esmif_prott5[s0-2] + 0.4 ms_esmif_prott5[s0-2]
     lite   metal 1.0 mlp | nuclear 0.7 v1 + 0.3 ms | small 0.6 v1 + 0.4 ms                    25 checkpoints
 
-Sources: metal/mlp = Colab T4 rerun of GEAR_METAL_ONLY_ULTIMATE_V2 (bit-identical to the original run); metal/mlp_esmif =
-notebook 08 (Dev-only lock + final external run); nuclear|small v1/ms = original Drive checkpoints; *_esmif_prott5_* =
-notebooks 09 / 10 (V3). Dev / test numbers below were recomputed from the saved predictions of exactly these files.
+Sources: metal/mlp and metal/mlp_esmif are locked metal release runs; nuclear|small core and multi-scale members are
+the corresponding Drive checkpoints; augmented members add ESMIF_EF and ProtT5 inputs. Dev and test numbers below were
+recomputed from the saved predictions of exactly these files.
 
 The pipelines keep reading their usual folders; ``install_final_models`` points those at ``final_model/`` with symlinks
 (copies where links are impossible). Every pipeline write replaces the link itself (atomic ``os.replace``).
@@ -42,7 +42,7 @@ GROUP_FILES = tuple(f"fold{k}{s}" for k in range(1, N_FOLDS + 1) for s in (".pt"
 METAL_ESMIF_RUN = "metal_v4_06_final_mlp_esmif_esmfold"
 METAL_ESMIF_REP = "ESM+Atomic+Chem+MULTI2+ESMIF"
 NEW_MODS = ("ESMIF_EF", "PROTT5")
-GROUP = {  # task -> (V1 arch, MS arch, V3 run folder, original modalities)
+GROUP = {  # task -> (core architecture, multi-scale architecture, augmented run folder, original modalities)
     "nuclear": ("NA_PatchHG_Attention", "NA_PatchHG_Attention_MS", "NUCLEAR_V3_IMPROVE",
                 {"ESM": ["ESM"], "ELECTRO": ["ACCESS"], "PATCH": ["NA_PATCH3D40", "NA_TOPO12"]}),
     "small": ("SM_PocketHG_Attention", "SM_PocketHG_Attention_MS", "SMALL_V3_IMPROVE",
@@ -101,16 +101,16 @@ def final_members() -> list[FinalMember]:
                        ("trained_models", M.RUN_VERSIONS["final"], M.LABEL)),
            FinalMember("metal", "mlp_esmif", model, (*blocks, "ESMIF"), metal_files(METAL_ESMIF_REP),
                        ("trained_models", METAL_ESMIF_RUN, M.LABEL))]
-    for task, (a_v1, a_ms, v3_root, mods) in GROUP.items():
+    for task, (core_arch, multiscale_arch, augmented_run_root, mods) in GROUP.items():
         t = get_task(task)
         base = tuple((m, tuple(b)) for m, b in mods.items())
         new = base + tuple((m, (m,)) for m in NEW_MODS)
-        out.append(FinalMember(task, "v1", a_v1, base, GROUP_FILES, ("results", t.run_root, t.group_state_dir, t.v1_hg)))
-        out.append(FinalMember(task, "ms", a_ms, base, GROUP_FILES, ("results", t.ms_run_root, "states", t.ms_hg)))
+        out.append(FinalMember(task, "v1", core_arch, base, GROUP_FILES, ("results", t.run_root, t.group_state_dir, t.core_hypergraph)))
+        out.append(FinalMember(task, "ms", multiscale_arch, base, GROUP_FILES, ("results", t.ms_run_root, "states", t.multiscale_hypergraph)))
         for s in SEEDS:
-            for kind, arch in (("v1", a_v1), ("ms", a_ms)):
+            for kind, arch in (("v1", core_arch), ("ms", multiscale_arch)):
                 out.append(FinalMember(task, f"{kind}_esmif_prott5_s{s}", arch, new, GROUP_FILES,
-                                       ("results", v3_root, "states", f"{kind.upper()}+ESMIF_EF+PROTT5_s{s}", arch)))
+                                       ("results", augmented_run_root, "states", f"{kind.upper()}+ESMIF_EF+PROTT5_s{s}", arch)))
     return out
 
 
@@ -190,7 +190,7 @@ def write_manifest(paths: Paths) -> dict:
                    "checkpoints; terms in the listed order; binary call: p >= threshold",
         "foundation_models": {"final": ["ESMFold v1", "ESM-2 650M", "ESM-IF1", "ProtT5-XL half (nuclear, small)"],
                               "lite": ["ESMFold v1", "ESM-2 650M"],
-                              "how_to": "docs/FOUNDATION_MODELS.md (exact settings, pinned files, sha256)"},
+                              "how_to": "REPRODUCIBILITY.md (release settings and artifact checksums)"},
         "dtype_notes": {"ESM": "stored float16, fed as float32",
                         "PROTT5": "stored float16, fed as float32",
                         "ESMIF (metal)": "float32 as produced by ESM-IF",
@@ -200,11 +200,10 @@ def write_manifest(paths: Paths) -> dict:
                                          "small": "pockets r=8 A around WFYHCM seeds, <=160/protein (22-d static)"},
                              "ms_bank": {"nuclear": "selective multi-scale patches r=6/8/10/12 A, <=48, NMS 0.65 (24-d)",
                                          "small": "multi-scale pockets r=6/8/10/12 A, <=64, NMS 0.65 (23-d)"}},
-        "sources": {"metal/mlp": "Colab T4 rerun of GEAR_METAL_ONLY_ULTIMATE_V2 (save_models=True); 15/15 predictions "
-                                 "bit-identical to the original run",
-                    "metal/mlp_esmif": f"notebook 08: Dev-only lock + final external run ({METAL_ESMIF_RUN})",
-                    "nuclear|small/v1, ms": "original Drive checkpoints of the V1 / MS runs",
-                    "nuclear|small/*_esmif_prott5_s*": "notebooks 09 / 10 (V3), results/<TASK>_V3_IMPROVE",
+        "sources": {"metal/mlp": "locked metal release run; 15/15 predictions bit-identical to the reference run",
+                    "metal/mlp_esmif": f"locked metal ESMIF run ({METAL_ESMIF_RUN})",
+                    "nuclear|small/v1, ms": "Drive checkpoints for the core and multi-scale hypergraph runs",
+                    "nuclear|small/*_esmif_prott5_s*": "augmented hypergraph runs stored under results/<TASK>_V3_IMPROVE",
                     "selection": "DevSet1010 only (cross-fitted for the ensembles); tests only confirm; bootstrap B=10000"},
         "profiles": profiles,
         "members": members,

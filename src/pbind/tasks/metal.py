@@ -51,7 +51,7 @@ FINAL_LOCK = {
     "locked_blocks": [*CORE_BLOCKS, *MULTI2],
     "locked_model": "MLP",
 }
-# Output of the original final locked run (notebook cell "11. FINAL LOCKED EXTERNAL RUN", run hash 5c13eb618253).
+# Output of the original final locked release run (run hash 5c13eb618253).
 ORIGINAL_FINAL = {
     "fold_AUPRC": [0.4569, 0.4593, 0.4758, 0.4805, 0.4211],
     "fold_AUROC": [0.8406, 0.9024, 0.8852, 0.8727, 0.8766],
@@ -75,7 +75,7 @@ RUN_VERSIONS = {
     "final": "metal_v2_06_final_locked_external",
 }
 
-# Original GEAR_ULTIMATE_METAL_BINDING notebook run versions
+# Original GEAR_ULTIMATE_METAL_BINDING release run versions
 ULTIMATE_RUN_VERSIONS = {
     "context": "ultimate_context_v1",
     "standardized_13": "ultimate_standardized_13_v1",

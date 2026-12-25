@@ -32,12 +32,12 @@ class FeatureFamily:
 
 FEATURE_FAMILIES: dict[str, FeatureFamily] = {
     "nuclear_v1": FeatureFamily(
-        "nuclear_v1", ("nuclear_ultimate_v1", "nuclear_explicit_v1"), nuclear.V1_DIMS, nuclear.build_v1_blocks),
+        "nuclear_v1", ("nuclear_ultimate_v1", "nuclear_explicit_v1"), nuclear.CORE_DIMS, nuclear.build_core_blocks),
     "nuclear_surftopo16": FeatureFamily(
         "nuclear_surftopo16", ("nuclear_v2_selective_multiscale", "surftopo16"), nuclear.SURFTOPO_DIMS,
         nuclear.build_surftopo_block, fmt="npy"),
     "small_v1": FeatureFamily(
-        "small_v1", ("small_ultimate_v1", "small_explicit_v1"), small.V1_DIMS, small.build_v1_blocks),
+        "small_v1", ("small_ultimate_v1", "small_explicit_v1"), small.CORE_DIMS, small.build_core_blocks),
 }
 
 
@@ -69,7 +69,7 @@ def ensure_family(paths: Paths, splits: dict[str, pd.DataFrame], family: str | F
     """Build missing caches for every protein of every split; attach to ``ctx`` stores if given.
 
     ``build_missing=False`` = attach-only mode (raises on a missing cache; no PDB needed),
-    which is what the standalone cross-task notebooks did.
+    which is used by the standalone cross-task experiments.
     """
     fam = FEATURE_FAMILIES[family] if isinstance(family, str) else family
     rows = []

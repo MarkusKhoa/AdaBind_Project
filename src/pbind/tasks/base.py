@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from ..models.fusion import fusion_factory
-from ..models.hypergraph import GroupHypergraph, GroupMessageV2
+from ..models.hypergraph import GroupContextMessage, GroupHypergraph
 from ..training.group_cv import LossConfig
 from ..training.loop import TrainConfig
 
@@ -22,7 +22,7 @@ class GridExtra:
 
 
 @dataclass(frozen=True)
-class V2Spec:
+class MessageAblationSpec:
     run_root: str
     code_version: str
     bank: str
@@ -64,8 +64,8 @@ class TaskSpec:
     bank_v1: str
     bank_ms: str
     hypergraphs: dict  # name -> {"mode": gated|attention, "moe": bool}
-    v1_hg: str
-    ms_hg: str
+    core_hypergraph: str
+    multiscale_hypergraph: str
     ms_run_root: str
     ensemble_root: str
     paper_root: str
@@ -75,8 +75,7 @@ class TaskSpec:
     latent: int = 192
     prior_runs: tuple = ()
     mechanism_report: tuple = ()
-    v2: V2Spec | None = None
-    xtask: dict = field(default_factory=dict)
+    message_ablation: MessageAblationSpec | None = None
     final_representation: str = ""  # Dev-only lock of the original ladder (a mechanism_grid_base key)
     original_final: dict = field(default_factory=dict)  # numbers printed by the original paper-ready cell
 
@@ -104,6 +103,6 @@ class TaskSpec:
         return GroupHypergraph(dims, group=self.group, static_dim=static_dim, mode=cfg["mode"],
                                latent=self.latent, moe=cfg.get("moe", False), experts=cfg.get("experts", 4))
 
-    def make_v2(self, variant: str, dims: dict, static_dim: int) -> GroupMessageV2:
-        return GroupMessageV2(dims, group=self.group, static_dim=static_dim,
-                              message_mode=self.v2.variants[variant]["mode"], latent=self.latent, heads=6, drop=0.20)
+    def make_message_ablation_model(self, variant: str, dims: dict, static_dim: int) -> GroupContextMessage:
+        return GroupContextMessage(dims, group=self.group, static_dim=static_dim,
+                              message_mode=self.message_ablation.variants[variant]["mode"], latent=self.latent, heads=6, drop=0.20)

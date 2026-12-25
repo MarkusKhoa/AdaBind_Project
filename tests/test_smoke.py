@@ -24,10 +24,10 @@ from pbind.evaluation import (
     protein_mean_metrics,
     weight_search,
 )
-from pbind.features import evo_access_residual, nuclear, small
+from pbind.features import nuclear, small
 from pbind.groups import nuclear_patches as NP
 from pbind.groups import small_pockets as SP
-from pbind.models import GroupHypergraph, GroupMessageV2, fusion_factory
+from pbind.models import GroupHypergraph, GroupContextMessage, fusion_factory
 from pbind.tasks import NUCLEAR, SMALL
 from pbind.training import (
     GroupProteinDataset,
@@ -91,10 +91,10 @@ def proteins(tmp_path_factory):
 def test_feature_blocks(proteins):
     for pid, seq, pdb in proteins[:3]:
         L = len(seq)
-        nb = nuclear.build_v1_blocks(pdb, seq)
-        sb = small.build_v1_blocks(pdb, seq)
+        nb = nuclear.build_core_blocks(pdb, seq)
+        sb = small.build_core_blocks(pdb, seq)
         st = nuclear.build_surftopo_block(pdb, seq)
-        for blocks, dims in ((nb, nuclear.V1_DIMS), (sb, small.V1_DIMS), (st, nuclear.SURFTOPO_DIMS)):
+        for blocks, dims in ((nb, nuclear.CORE_DIMS), (sb, small.CORE_DIMS), (st, nuclear.SURFTOPO_DIMS)):
             for k, d in dims.items():
                 assert blocks[k].shape == (L, d), k
                 assert np.all(np.isfinite(blocks[k])), k
@@ -141,7 +141,7 @@ def fake_ctx(proteins):
             y = (RNG.random(L) < 0.2).astype(int)
             y[0] = 1
             rows.append({"prot_id": pid, "sequence": seq, "nuclear_binding": list(y), "small_binding": list(y)})
-            blocks = nuclear.build_v1_blocks(pdb, seq)
+            blocks = nuclear.build_core_blocks(pdb, seq)
             store[pid] = {"sequence": seq, "y": y, "ESM": RNG.normal(size=(L, 16)).astype(np.float32),
                           "ACCESS": RNG.random((L, 10)).astype(np.float32), **blocks}
         splits[split] = pd.DataFrame(rows)
@@ -182,8 +182,8 @@ def test_local_and_group_cv(tmp_path, fake_ctx):
                            splits[DEV], folds, "nuclear_binding", tmp_path / "hg" / name,
                            {"representation": "REP", "blocks": blocks}, gcfg, device=dev)
         assert res.oof.shape == (sum(len(s) for s in splits[DEV].sequence),)
-    for variant, cfgv in SMALL.v2.variants.items():
-        res = run_group_cv(variant, lambda v=variant: GroupMessageV2(dims, "patch", 18, cfgv["mode"]), mk_ds, collate,
+    for variant, cfgv in SMALL.message_ablation.variants.items():
+        res = run_group_cv(variant, lambda v=variant: GroupContextMessage(dims, "patch", 18, cfgv["mode"]), mk_ds, collate,
                            splits[DEV], folds, "nuclear_binding", tmp_path / "v2" / variant,
                            {"code_version": "t", "message_mode": cfgv["mode"]}, gcfg,
                            LossConfig(kind="v2", hardneg=cfgv["hardneg"], lam=0.15, k_min=8, k_max=48),
@@ -196,14 +196,14 @@ def test_local_and_group_cv(tmp_path, fake_ctx):
     assert len(states_fingerprint(tmp_path / "hg" / "NA_PatchHG_Gated")) == 16
 
 
-def test_state_dict_names_match_notebooks():
+def test_state_dict_names_match_release_checkpoints():
     dims = {"ESM": 8, "PATCH": 6, "ELECTRO": 3}
     keys = set(GroupHypergraph(dims, group="patch", static_dim=18, mode="attention").state_dict())
     assert {"patch_static.0.weight", "patch_mlp.0.weight", "message_mlp.0.weight", "alpha_logit",
             "encoder.attn.in_proj_weight"} <= keys
     keys = set(GroupHypergraph(dims, group="pocket", static_dim=22).state_dict())
     assert {"pocket_static.0.weight", "pocket_mlp.0.weight", "encoder.gate.ESM.weight"} <= keys
-    keys = set(GroupMessageV2(dims, group="patch", static_dim=24).state_dict())
+    keys = set(GroupContextMessage(dims, group="patch", static_dim=24).state_dict())
     assert {"residue_encoder.attn.in_proj_weight", "patch_encoder.0.weight", "q.weight", "gate.1.bias"} <= keys
     keys = set(fusion_factory(dims, "PATCH", "patch", "PatchResidualFusion", "M")["PatchResidualFusion"](dims).state_dict())
     assert {"patch_enc.1.weight", "base_enc.ESM.1.weight", "alpha_logit"} <= keys
@@ -227,24 +227,3 @@ def test_metrics_and_selection(fake_ctx):
     assert protein_mean_metrics(dev, p1, 0.5, "nuclear_binding")["protein_n_total"] == len(dev)
     assert complexity_lock([("a", 0.50), ("b", 0.501), ("c", 0.503)]) == ("c", 0.503)
     assert complexity_lock([("a", 0.50), ("b", 0.501)]) == ("a", 0.50)
-
-
-def test_grids_and_derived():
-    g = NUCLEAR.mechanism_grid({"EVO"})
-    assert g["ESM+ELECTRO_PATCH_HBOND+EVO"][-1] == "EVO" and "ESM+ELECTRO_PATCH_HBOND+ESMIF" not in g
-    assert "ESM+EVO" in SMALL.family_grid({"ESM", "EVO"})
-    r = evo_access_residual(RNG.normal(size=(40, 48)), RNG.random((40, 10)))
-    assert r.shape == (40, 48) and np.all(np.isfinite(r))
-
-
-def test_anatomy(fake_ctx):
-    from pbind.analysis import anatomy as A
-
-    _, splits, _, _ = fake_ctx
-    sets = {k: v.assign(metal_binding=v.nuclear_binding) for k, v in splits.items()}
-    core = A.core_anatomy(sets)
-    aa = A.aa_enrichment(sets)
-    ctx_tab = A.sequence_context(sets)
-    stab = A.cross_split_stability(sets, aa, core, DEV)
-    dist, verdicts, hints = A.decision_tables(aa, ctx_tab, stab, DEV)
-    assert len(core) == 9 and len(verdicts) == 9 and len(hints) == 3

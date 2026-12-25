@@ -178,7 +178,7 @@ def compare_fold_predictions(ws: Workspace, run_version: str, reference: str = M
 
 
 def reproduction_report(ws: Workspace) -> pd.DataFrame:
-    """Final locked run of this workspace vs the original notebook output (M.ORIGINAL_FINAL)."""
+    """Final locked run of this workspace vs the reference release output (M.ORIGINAL_FINAL)."""
     if "final" not in ws.state:
         final_external(ws)
     fin, ref = ws.state["final"], M.ORIGINAL_FINAL

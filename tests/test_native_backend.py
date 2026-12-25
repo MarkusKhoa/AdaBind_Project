@@ -11,7 +11,7 @@ pytest.importorskip("transformers")
 
 from conftest import private_base  # noqa: E402
 
-from pbind.pipelines import metal, open_workspace, screens, v1  # noqa: E402
+from pbind.pipelines import core_hypergraph, metal, open_workspace, screens  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -88,5 +88,5 @@ def test_native_nuclear_lock_and_hypergraph(tiny_esm, native_base):
     ws.task = replace(ws.task, group_train=replace(ws.task.group_train, epochs=1, patience=1))
     _, lock = screens.mechanism_ladder(ws)
     assert lock["representation"] in ws.task.mechanism_grid_base
-    hg = v1.hypergraph_screen(ws, names=[ws.task.v1_hg])
+    hg = core_hypergraph.hypergraph_screen(ws, names=[ws.task.core_hypergraph])
     assert np.isfinite(hg["lock"]["dev_cv_auprc"])

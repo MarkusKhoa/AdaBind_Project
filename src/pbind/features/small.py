@@ -7,7 +7,7 @@ Cache: cache/small_ultimate_v1/small_explicit_v1/<split>/<pid>.npz
   SM_TOPO16       packing, aromatic/hydrophobic components, clustering, neighbour entropy
   SM_AROMSTACK12  aromatic identity, density, ring-normal coherence (stacking proxy)
   SM_PROTCTX8     whole-protein composition context
-Registered feature group: SM_V1 (the six blocks); the per-protein cache above is imported by the feature store.
+Registered core feature group: SM_V1 (the six blocks); the per-protein cache above is imported by the feature store.
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ RING_ATOMS = {
     "HIS": ["CG", "ND1", "CE1", "NE2", "CD2"],
     "TRP": ["CG", "CD1", "NE1", "CE2", "CD2", "CE3", "CZ3", "CH2", "CZ2"],
 }
-V1_DIMS = {
+CORE_DIMS = {
     "SM_SEQCHEM32": 32,
     "SM_POCKET3D44": 44,
     "SM_LIGCHEM20": 20,
@@ -230,7 +230,7 @@ def structure_blocks(residues, seq: str):
     return pocket, ligchem, topo, arom
 
 
-def build_v1_blocks(pdb, seq: str) -> dict[str, np.ndarray]:
+def build_core_blocks(pdb, seq: str) -> dict[str, np.ndarray]:
     pocket, ligchem, topo, arom = structure_blocks(load_chain_residues(pdb, seq), seq)
     return {
         "SM_SEQCHEM32": sequence_chem_block(seq),
@@ -243,9 +243,9 @@ def build_v1_blocks(pdb, seq: str) -> dict[str, np.ndarray]:
 
 
 # ------------------------------------------------------------------ registered feature group
-@feature_group("SM_V1", columns={b: [f"{b}_{k}" for k in range(d)] for b, d in V1_DIMS.items()},
+@feature_group("SM_V1", columns={b: [f"{b}_{k}" for k in range(d)] for b, d in CORE_DIMS.items()},
                structure="exact_chain_a", legacy_subdir="small_ultimate_v1/small_explicit_v1",
-               legacy_cache={b: "{split}/{pid}.npz" for b in V1_DIMS})
+               legacy_cache={b: "{split}/{pid}.npz" for b in CORE_DIMS})
 def sm_v1(p: Protein) -> dict:
-    """Small-molecule V1 blocks: sequence chemistry, pocket 3-D, ligand chemistry, topology, stacking, context."""
-    return build_v1_blocks(p.pdb, p.sequence)
+    """Core small-molecule blocks: sequence chemistry, pocket 3-D, ligand chemistry, topology, stacking and context."""
+    return build_core_blocks(p.pdb, p.sequence)

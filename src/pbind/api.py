@@ -19,15 +19,15 @@
     def wide_mlp(d, cfg, seed): ...
     api.cross_validate(ws, model="WideMLP", features="ESM+Atomic+Chem", neural_epochs=20)
 
-features  "A+B+C" string or list; tokens = blocks, feature-group names (MULTI2, MECH1, ...) or notebook aliases
+features  "A+B+C" string or list; tokens = blocks, feature-group names (MULTI2, MECH1, ...) or descriptive aliases
           (Atomic, Chem, Structure, SeqCtx). Task blocks (NA_*, SM_*) are built and attached on demand.
 model     any name in ``pbind.models.registry`` or a task alias (NA_PatchHG_Attention, PatchResidualFusion, ...).
 **train   training overrides: GearConfig fields for residue/tree models (neural_epochs, lr, dropout, ...),
           TrainConfig fields for fusion/group models (epochs, lr, batch, ...). Overrides get their own run folder.
 
 Nothing here re-implements training: every call routes to the existing runner of the model's kind (GEAR residue
-trainer / local fusion CV / group hypergraph CV), so caches, seeds, fold checkpoints and file names are those of the
-notebook pipelines. Selection stays Dev-only: ``cross_validate`` touches DevSet1010 only; the external sets are
+trainer / local fusion CV / group hypergraph CV), so caches, seeds, fold checkpoints and file names remain stable.
+Selection stays Dev-only: ``cross_validate`` touches DevSet1010 only; the external sets are
 used by ``train_final`` / ``predict``.
 """
 from __future__ import annotations

@@ -76,7 +76,7 @@ def resolve_model(name: str, task=None) -> ModelSpec:
             return MODELS["ResidualFusion"]
         if name == task.moe_arch:
             return MODELS["LatentExpertMoE"]
-        if name == task.ms_hg:
+        if name == task.multiscale_hypergraph:
             return MODELS["HG_Attention"]
         if name in task.hypergraphs:
             cfg = task.hypergraphs[name]
@@ -104,7 +104,7 @@ register_model("KAN", "residue", output="softmax2", seed_offset=2, batch_attr="p
     lambda d, cfg, seed: ResidueKAN(d, seed))
 register_model("XGBoost", "tree", seed_offset=3, description="XGBoost hist, GEAR settings")(None)
 
-# fusion: the nuclear/small V1 architecture screen
+# fusion: the nuclear/small core architecture screen
 register_model("ConcatMLP", "fusion", description="concatenate modalities -> MLP")(lambda dims, task: ConcatMLP(dims))
 register_model("ProjectedConcat", "fusion", description="per-modality projection, then concatenation")(
     lambda dims, task: ProjectedConcat(dims))
@@ -118,7 +118,7 @@ register_model("ResidualFusion", "fusion", description="ESM path + residual from
     lambda dims, task: ResidualFusion(dims, residual_key=task.residual_key, prefix=task.residual_prefix))
 
 
-# group: patch/pocket hypergraphs (bank "v1" = V1 model, bank "ms" = multi-scale *_MS model)
+# group: patch/pocket hypergraphs (bank "v1" is the core bank, bank "ms" is the multi-scale bank)
 def _hypergraph(mode: str, moe: bool):
     def build(dims, static_dim, task):
         return GroupHypergraph(dims, group=task.group, static_dim=static_dim, mode=mode, latent=task.latent,
@@ -129,7 +129,7 @@ def _hypergraph(mode: str, moe: bool):
 
 register_model("HG_Gated", "group", description="patch/pocket hypergraph, gated group->residue message")(
     _hypergraph("gated", False))
-register_model("HG_Attention", "group", description="patch/pocket hypergraph, attention message (final V1 / MS)")(
+register_model("HG_Attention", "group", description="patch/pocket hypergraph with attention message")(
     _hypergraph("attention", False))
 register_model("HG_GatedMoE", "group", description="gated hypergraph with 4 latent experts")(
     _hypergraph("gated", True))

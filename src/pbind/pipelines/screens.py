@@ -53,7 +53,7 @@ def mechanism_ladder(ws: Workspace) -> tuple[pd.DataFrame, dict]:
 
 def representation(ws: Workspace) -> dict:
     """Locked representation: this session's ladder, else the saved ``locked_representation.json``, else the task's
-    known Dev-only lock (``TaskSpec.final_representation``, printed by the original notebook), else run the ladder.
+    known Dev-only lock (``TaskSpec.final_representation``, defined by the locked release profile), else run the ladder.
     Re-running the ladder on other hardware could pick a different winner by noise, so a known lock is preferred."""
     if "representation" not in ws.state:
         saved = load_json(ws.run_dir() / "locked_representation.json")

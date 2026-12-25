@@ -29,8 +29,8 @@ def main() -> int:
     root = Path(__file__).resolve().parents[1]
     candidates = [
         root / "data/AdaBind_data_v1.tar.gz",
-        root / "overleaf/main_jcheminf.pdf",
-        root / "overleaf/supplementary_jcheminf.pdf",
+        root / "assets/figures/figure1_overview.pdf",
+        root / "assets/figures/figure1_overview.png",
         root / "reports/finalize_results/manifest.json",
         root / "reports/dataset_integrity_audit.json",
         root / "reports/exact_duplicate_sensitivity.csv",
@@ -43,13 +43,11 @@ def main() -> int:
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "source_commit": git_value("rev-parse", "HEAD"),
         "source_remote": git_value("config", "--get", "remote.origin.url"),
-        "manuscript_repository": "https://git.overleaf.com/6ab524fe31fdcef96ab48c0c",
-        "manuscript_commit": "bb2550f",
         "zenodo_record": "https://zenodo.org/records/24065041",
         "zenodo_record_status": "restricted record currently contains no files; complete upload pending",
         "artifacts": artifacts,
         "reproduction_status": {
-            "synthetic_tests": "37 passed in Conda environment AdaBind",
+            "synthetic_tests": "34 passed in Conda environment AdaBind",
             "dataset_integrity": "exact duplicate sequence detected across TestSet300 and TestSetNew46",
             "full_retraining": "not included in this release manifest",
             "checkpoint_archive": "not present in the repository and must be attached to the Zenodo release",

@@ -1,8 +1,7 @@
 """Where everything lives.
 
 All inputs, caches and results are addressed relative to ONE project root
-(``BASE``), which by default is the Google Drive folder used by the original
-notebooks. The Drive layout is kept byte-for-byte so existing caches
+(``BASE``), which by default is the Google Drive folder used by the release artifacts. The Drive layout is kept byte-for-byte so existing caches
 (ESM, structures, NA_*/SM_* features, patch/pocket banks, fold states) are reused.
 
 Resolution order for BASE:
@@ -120,7 +119,7 @@ class Paths:
         return p
 
     def siblings(self) -> list[Path]:
-        """Other default project roots that exist (the notebooks looked there for repos/backends)."""
+        """Other default project roots that exist (optional repositories or backends may be located there)."""
         return [b for b in DEFAULT_BASES if b != self.base and b.exists()]
 
 

@@ -89,7 +89,7 @@ def load_backend(paths: Paths, kind: str = "native", prefer: Iterable[str] = OTH
 
 def prepare_context(gear, paths: Paths, label: str, run_version: str, models=("MLP",),
                     esm_batch_size: int = 8, device=None, **kw):
-    """``suite.prepare_context`` with the notebook defaults. Backend caches are reused automatically."""
+    """``suite.prepare_context`` with the release defaults. Backend caches are reused automatically."""
     params = dict(base=paths.base, run_version=run_version, models=tuple(models), ensure_base=True,
                   add_mech=True, add_multi=True, add_seqctx=True, esm_batch_size=esm_batch_size,
                   device=device)

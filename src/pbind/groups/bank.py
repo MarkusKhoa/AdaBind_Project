@@ -31,13 +31,13 @@ class GroupBankSpec:
 
 GROUP_BANKS: dict[str, GroupBankSpec] = {
     "nuclear_patch_v1": GroupBankSpec(
-        "nuclear_patch_v1", "patch", ("nuclear_ultimate_v1", "patch_hypergraph_v1"), NP.V1_FEAT_DIM,
+        "nuclear_patch_v1", "patch", ("nuclear_ultimate_v1", "patch_hypergraph_v1"), NP.CORE_FEAT_DIM,
         NP.build_patches_v1, {"radius": 10.0, "max_patches": 128}),
     "nuclear_patch_ms": GroupBankSpec(
         "nuclear_patch_ms", "patch", ("nuclear_v2_selective_multiscale", "selective_multiscale_patches"),
         NP.MS_FEAT_DIM, NP.build_patches_ms, {"max_patches": 48, "nms": 0.65}),
     "small_pocket_v1": GroupBankSpec(
-        "small_pocket_v1", "pocket", ("small_ultimate_v1", "pocket_hypergraph_v1"), SP.V1_FEAT_DIM,
+        "small_pocket_v1", "pocket", ("small_ultimate_v1", "pocket_hypergraph_v1"), SP.CORE_FEAT_DIM,
         SP.build_pockets_v1, {"radius": 8.0, "max_pockets": 160}),
     "small_pocket_ms": GroupBankSpec(
         "small_pocket_ms", "pocket", ("small_multiscale_pockets_v1",), SP.MS_FEAT_DIM,

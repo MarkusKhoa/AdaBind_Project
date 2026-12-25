@@ -93,7 +93,7 @@ def normalize_exact_chain_A(src: Path, target_seq: str, dst: Path) -> None:
     out_st.add(out_model)
     out_model.add(out_chain)
     for i, res in enumerate(rr, start=1):
-        # Residue.copy() writes byte-identical PDBs to the notebooks' deepcopy(res), without deep-copying the
+        # Residue.copy() writes byte-identical PDBs to the reference structure copy, without deep-copying the
         # whole parent structure for every residue (that made normalization O(L^2), ~30 s per protein)
         r2 = res.copy()
         r2.detach_parent()

@@ -1,15 +1,15 @@
 """Nuclear-binding (nucleic-acid) residue feature blocks.
 
-V1 blocks (cache: cache/nuclear_ultimate_v1/nuclear_explicit_v1/<split>/<pid>.npz)
+Core nuclear blocks (cache: cache/nuclear_ultimate_v1/nuclear_explicit_v1/<split>/<pid>.npz)
   NA_SEQELECTRO32  sequence charge / basic / acidic / polar context at radii 2,4,7,10
   NA_PATCH3D40     3D electrostatic patch summaries at 6/8/10/12 Å + distances + basic components
   NA_HBOND16       own H-bond chemistry + local donor/acceptor environment
   NA_TOPO12        spatial packing / basic-acidic topology / clustering coefficient
   NA_PROTCTX8      whole-protein composition context (repeated per residue)
   NA_AROMCTRL8     aromatic control block (must earn its place)
-V2 block (cache: cache/nuclear_v2_selective_multiscale/surftopo16/<split>/<pid>.npy)
+Surface-topology refinement block (cache: cache/nuclear_v2_selective_multiscale/surftopo16/<split>/<pid>.npy)
   NA_SURFTOPO16    surface-restricted electrostatic topology using a geometric exposure proxy
-Registered feature groups: NA_V1 (six V1 blocks), NA_SURFTOPO (V2 block); the per-protein caches above are
+Registered feature groups: NA_V1 (six core blocks), NA_SURFTOPO (surface-topology refinement); the per-protein caches above are
 imported by the feature store when present.
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ GROUPS = {
     "HBA": set("DEHNQSTYC"),
 }
 
-V1_DIMS = {
+CORE_DIMS = {
     "NA_SEQELECTRO32": 32,
     "NA_PATCH3D40": 40,
     "NA_HBOND16": 16,
@@ -193,8 +193,8 @@ def structure_blocks(coords: np.ndarray, seq: str):
     return patch, hbond, topo, arom
 
 
-def build_v1_blocks(pdb, seq: str) -> dict[str, np.ndarray]:
-    """All six V1 blocks for one protein (the per-protein cache unit)."""
+def build_core_blocks(pdb, seq: str) -> dict[str, np.ndarray]:
+    """All six core blocks for one protein (the per-protein cache unit)."""
     patch, hbond, topo, arom = structure_blocks(structure_coords(pdb, seq), seq)
     return {
         "NA_SEQELECTRO32": sequence_electro_block(seq),
@@ -206,7 +206,7 @@ def build_v1_blocks(pdb, seq: str) -> dict[str, np.ndarray]:
     }
 
 
-# ------------------------------------------------------------------ V2 surface topology
+# ------------------------------------------------------------------ surface-topology refinement
 def surface_topology_block(coords: np.ndarray, seq: str) -> np.ndarray:
     """NA_SURFTOPO16: chemistry/electrostatics restricted to the geometrically exposed half."""
     G = GROUPS
@@ -256,17 +256,17 @@ def build_surftopo_block(pdb, seq: str) -> dict[str, np.ndarray]:
 
 
 # ------------------------------------------------------------------ registered feature groups
-@feature_group("NA_V1", columns={b: [f"{b}_{k}" for k in range(d)] for b, d in V1_DIMS.items()},
+@feature_group("NA_V1", columns={b: [f"{b}_{k}" for k in range(d)] for b, d in CORE_DIMS.items()},
                structure="exact_chain_a", legacy_subdir="nuclear_ultimate_v1/nuclear_explicit_v1",
-               legacy_cache={b: "{split}/{pid}.npz" for b in V1_DIMS})
+               legacy_cache={b: "{split}/{pid}.npz" for b in CORE_DIMS})
 def na_v1(p: Protein) -> dict:
-    """Nucleic-acid V1 blocks: sequence electrostatics, 3-D electro patches, H-bond, topology, context, aromatic."""
-    return build_v1_blocks(p.pdb, p.sequence)
+    """Core nucleic-acid blocks: sequence electrostatics, 3-D electro patches, H-bond, topology, context and aromaticity."""
+    return build_core_blocks(p.pdb, p.sequence)
 
 
 @feature_group("NA_SURFTOPO", columns={"NA_SURFTOPO16": [f"NA_SURFTOPO16_{k}" for k in range(16)]},
                structure="exact_chain_a", legacy_subdir="nuclear_v2_selective_multiscale/surftopo16",
                legacy_cache={"NA_SURFTOPO16": "{split}/{pid}.npy"})
 def na_surftopo(p: Protein) -> dict:
-    """Nucleic-acid V2 block: surface-restricted electrostatic topology."""
+    """Surface-restricted electrostatic topology block."""
     return build_surftopo_block(p.pdb, p.sequence)

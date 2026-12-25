@@ -3,7 +3,7 @@
 Default model = the locked result of GEAR_METAL_ONLY_ULTIMATE_V2:
 MLP on ESM + ATOM + CHEM + MULTI2 (1377-d), 5 official-fold models, ensemble = mean.
 
-Default weights = ``<BASE>/final_model/metal/mlp/`` (Colab T4 rerun of the original notebook, bit-identical
+Default weights = ``<BASE>/final_model/metal/mlp/`` (locked release rerun, bit-identical
 predictions), linked into the backend's layout
     <BASE>/trained_models/metal_v2_06_final_locked_external/metal_binding/MLP__ESM__Atomic__Chem__MULTI2__fold<k>.pt
 ``run_version`` selects another folder (``trained_models/<run_version>/metal_binding/``); a fold missing there is

@@ -1,9 +1,9 @@
-"""ProtT5-XL half encoder embeddings (the `PROTT5` block of the V3 nuclear / small models).
+"""ProtT5-XL half encoder embeddings used by the augmented nuclear and small profiles.
 
 Rostlab/prot_t5_xl_half_uniref50-enc, encoder only, fp16 on GPU / fp32 on CPU, ONE protein per forward
 (no padding), ``</s>`` dropped, stored as float16 (L, 1024). Every setting here is the one that produced the
-training features: cell V3-3 of ``notebooks/09_*`` and ``notebooks/10_*``, and ``docs/FOUNDATION_MODELS.md``
-section 4. The same code path runs in ``inference/predictor.py::Predictor.prott5`` for a single protein.
+training features: the pinned release configuration. The same code path runs in
+``inference/predictor.py::Predictor.prott5`` for a single protein.
 
 Weights are not downloaded by this module beyond the HuggingFace fallback. Resolution order:
     1. ``PBIND_PROTT5_MODEL``                                   (path or hub id)
@@ -89,7 +89,7 @@ def embed_sequence(seq: str, ids_fn, unk, model, device) -> np.ndarray:
                dtypes={"PROTT5": "float16"}, legacy_subdir="prott5_xl_half_v1",
                legacy_cache={"PROTT5": "{split}/{pid}.npy"}, optional=True)
 def prott5(proteins, opts) -> dict:
-    """ProtT5-XL half encoder embedding (1024-d, fp16). Only nuclear / small V3 use it."""
+    """ProtT5-XL half encoder embedding (1024-d, fp16) for nuclear and small-molecule profiles."""
     from tqdm.auto import tqdm
 
     device = opts.device or torch.device("cuda" if torch.cuda.is_available() else "cpu")

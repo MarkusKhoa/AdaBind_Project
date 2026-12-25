@@ -18,7 +18,7 @@ from pbind.data.loading import backend_frames  # noqa: E402
 from pbind.features.api import FEATURE_GROUPS  # noqa: E402
 from pbind.features.store import FeatureStore, build_feature_store  # noqa: E402
 from pbind.paths import resolve_paths  # noqa: E402
-from pbind.pipelines import final, metal, open_workspace, screens  # noqa: E402
+from pbind.pipelines import core_hypergraph, locked_models, metal, open_workspace, screens  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -84,17 +84,17 @@ def test_known_lock_and_final_models_reuse(tiny_esm, repro_base):
     ws.task = replace(ws.task, group_train=replace(ws.task.group_train, epochs=1, patience=1))
     rep = screens.representation(ws)  # no ladder: the original Dev-only lock
     assert rep["representation"] == "ESM+PATCH_ORGANIZATION" and "mechanism" not in ws.state
-    final.final_models(ws)
-    states = sorted(ws.run_dir(ws.task.group_state_dir, ws.task.v1_hg).glob("fold*.pt"))
+    locked_models.final_models(ws)
+    states = sorted(ws.run_dir(ws.task.group_state_dir, ws.task.core_hypergraph).glob("fold*.pt"))
     stamps = {p: p.stat().st_mtime_ns for p in states}
     assert len(states) == 5
 
     ws2 = _ws("nuclear", repro_base)  # fresh session: every fold is reused, nothing retrained
     ws2.task = ws.task
-    out = final.final_models(ws2)
+    out = locked_models.final_models(ws2)
     assert all(p.stat().st_mtime_ns == t for p, t in stamps.items())
     assert out["decision"]["final_method"] == "FINAL_DEV_LOCKED_ENSEMBLE"
-    rep = final.reproduction_report(ws2)  # vs the original notebook numbers (fake data: only the shape is checked)
+    rep = locked_models.reproduction_report(ws2)  # reference values (fake data: only the shape is checked)
     assert {"V1_Dev_mean_AUPRC", "final_Dev_mean_AUPRC", "threshold_dev_oof_mcc_opt"} <= set(rep.metric)
 
 

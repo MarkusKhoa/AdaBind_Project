@@ -87,8 +87,8 @@ def precompute_all(tasks=("metal", "nuclear", "small"), base=None, local=None, e
     Raw inputs: the 3 CSVs + fold files + esmFold_pdb_files/. Steps, each skipped if already cached:
       1. backend  : ESM-2 650M (HuggingFace, downloaded on first use), AA/SPATIAL/LOCAL, ATOM, CHEM,
                     MECH1 (ACCESS...), MULTI2  -> cache/spatial_revamp/<split>_*.pkl
-      2. nuclear  : exact chain-A PDBs, NA_* blocks, V1 + multi-scale patch banks
-      3. small    : SM_* blocks, V1 + multi-scale pocket banks
+      2. nuclear  : exact chain-A PDBs, NA_* blocks, core + multi-scale patch banks
+      3. small    : SM_* blocks, core + multi-scale pocket banks
     """
     import gc
 
@@ -114,6 +114,6 @@ def _bank_results_root(ws: Workspace, name: str) -> str:
     t = ws.task
     if name == t.bank_v1:
         return t.run_root
-    if t.v2 is not None and name == t.v2.bank:
-        return t.v2.run_root
+    if t.message_ablation is not None and name == t.message_ablation.bank:
+        return t.message_ablation.run_root
     return t.ms_run_root

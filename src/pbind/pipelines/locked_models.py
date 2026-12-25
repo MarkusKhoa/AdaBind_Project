@@ -1,5 +1,4 @@
-"""Final stages: V1 attention hypergraph on the multi-scale bank (MS), then the Dev-locked
-V1+MS ensemble and the paper-ready report."""
+"""Multi-scale model evaluation, locked probability profiles and paper-ready reports."""
 from __future__ import annotations
 
 import numpy as np
@@ -17,7 +16,7 @@ from ..training.group_cv import predict_group_ensemble, run_group_cv
 from ..utils.cache import PredictionCache, save_table, states_fingerprint
 from .features import group_bank
 from .screens import representation
-from .v1 import _need, external_evaluation, hypergraph_screen, modalities, predict_hypergraph
+from .core_hypergraph import _need, external_evaluation, hypergraph_screen, modalities, predict_hypergraph
 from .workspace import Workspace
 
 
@@ -31,12 +30,12 @@ def _make_ms(ws, dims, static_dim):
 
 
 def multiscale_screen(ws: Workspace, force: bool = False):
-    """Same V1 attention hypergraph + representation; only the group bank changes (multi-scale)."""
+    """Use the same attention model with the multi-scale candidate bank."""
     rep = representation(ws)
     spec, dims = modalities(ws)
     bank = group_bank(ws, "ms")
     collate = make_group_collate(bank.feat_dim)
-    name = ws.task.ms_hg
+    name = ws.task.multiscale_hypergraph
     res = run_group_cv(
         name, lambda: _make_ms(ws, dims, bank.feat_dim),
         lambda df: GroupProteinDataset(ws.ctx, DEV, df, spec, bank, ws.label), collate, ws.dev, ws.folds,
@@ -44,8 +43,8 @@ def multiscale_screen(ws: Workspace, force: bool = False):
         ws.task.group_train, device=ws.device, force=force)
     save_table(_ms_root(ws) / "dev_cv_summary.csv", pd.DataFrame([res.summary]))
     save_table(_ms_root(ws) / "dev_cv_folds.csv", res.folds)
-    v1 = _need(ws, "hypergraph", hypergraph_screen)["results"][ws.task.v1_hg]
-    print(f"V1 attention Dev AUPRC {v1.score:.6f} | MS {res.score:.6f} | delta {res.score - v1.score:+.6f}")
+    core = _need(ws, "hypergraph", hypergraph_screen)["results"][ws.task.core_hypergraph]
+    print(f"Core attention Dev AUPRC {core.score:.6f} | multiscale {res.score:.6f} | delta {res.score - core.score:+.6f}")
     ws.state["ms"] = {"result": res, "bank": bank, "collate": collate}
     return res
 
@@ -62,15 +61,15 @@ def predict_ms(ws: Workspace, split: str, force: bool = False):
     bank = st["bank"]
     ds = GroupProteinDataset(ws.ctx, split, ws.splits[split], spec, bank, ws.label)
     cache = PredictionCache(_ms_root(ws, "prediction_cache"))
-    tag = states_fingerprint(_ms_root(ws, "states", ws.task.ms_hg))
+    tag = states_fingerprint(_ms_root(ws, "states", ws.task.multiscale_hypergraph))
     return cache.get_or_compute(
-        ws.task.ms_hg, split, n_residues(ws.splits[split]),
+        ws.task.multiscale_hypergraph, split, n_residues(ws.splits[split]),
         lambda: predict_group_ensemble(lambda: _make_ms(ws, dims, bank.feat_dim), st["result"].states, ds,
                                        st["collate"], ws.task.group_train.batch, ws.device), force, tag)
 
 
 def multiscale_external(ws: Workspace) -> pd.DataFrame:
-    """MS on external sets (0.5 and frozen Dev-OOF MCC threshold) vs V1 headline vs baselines."""
+    """Evaluate the multi-scale model on the external sets."""
     res = _ms_state(ws)["result"]
     thr, mcc = best_mcc_threshold(concat_labels(ws.dev, ws.label), res.oof)
     print("Frozen Dev threshold:", thr, "Dev OOF MCC:", mcc)
@@ -78,7 +77,7 @@ def multiscale_external(ws: Workspace) -> pd.DataFrame:
     for split in EXTERNAL_SPLITS:
         y = concat_labels(ws.splits[split], ws.label)
         p = predict_ms(ws, split)
-        row = {"dataset": split, "method": ws.task.ms_hg, "Dev_CV_AUPRC": res.score, "Dev_OOF_MCC_threshold": thr}
+        row = {"dataset": split, "method": ws.task.multiscale_hypergraph, "Dev_CV_AUPRC": res.score, "Dev_OOF_MCC_threshold": thr}
         row.update({f"{k}_fixed0.5": v for k, v in binary_metrics(y, p, 0.5).items()})
         row.update({f"{k}_OOFthr": v for k, v in binary_metrics(y, p, thr).items()})
         rows.append(row)
@@ -98,32 +97,32 @@ def multiscale_external(ws: Workspace) -> pd.DataFrame:
 
 
 def paper_report(ws: Workspace, force_predictions: bool = False) -> dict:
-    """Dev-locked V1 + MS ensemble (>= 0.002 Dev gain rule), cross-fit audit, all Dev-locked
+    """Dev-locked core plus multi-scale ensemble, cross-fit audit and all Dev-locked
     thresholds, full external metrics incl. protein-mean F1/MCC and direct baselines."""
     hg = _need(ws, "hypergraph", hypergraph_screen)
-    v1 = hg["results"][ws.task.v1_hg]
+    core = hg["results"][ws.task.core_hypergraph]
     ms = _ms_state(ws)["result"]
     out = paper_ready_report(
         task_name=ws.task.name.upper(), label=ws.label, splits=ws.splits, dev_split=DEV, fold_idx=ws.fold_idx,
-        v1_oof=v1.oof, ms_oof=ms.oof, v1_dev_score=v1.score,
-        predict_v1=lambda s: predict_hypergraph(ws, s, ws.task.v1_hg),
+        v1_oof=core.oof, ms_oof=ms.oof, v1_dev_score=core.score,
+        predict_v1=lambda s: predict_hypergraph(ws, s, ws.task.core_hypergraph),
         predict_ms=lambda s: predict_ms(ws, s),
         baselines=load_baselines(ws.paths, ws.label), out_dir=ws.paths.results_dir(ws.task.paper_root),
-        v1_name=ws.task.v1_hg, ms_name=ws.task.ms_hg, force_predictions=force_predictions,
-        tags={"V1_Attention": states_fingerprint(ws.run_dir(ws.task.group_state_dir, ws.task.v1_hg)),
-              "MS_Attention": states_fingerprint(_ms_root(ws, "states", ws.task.ms_hg))})
+        v1_name=ws.task.core_hypergraph, ms_name=ws.task.multiscale_hypergraph, force_predictions=force_predictions,
+        tags={"V1_Attention": states_fingerprint(ws.run_dir(ws.task.group_state_dir, ws.task.core_hypergraph)),
+              "MS_Attention": states_fingerprint(_ms_root(ws, "states", ws.task.multiscale_hypergraph))})
     ws.state["paper"] = out
     return out
 
 
 def final_models(ws: Workspace, force: bool = False) -> dict:
-    """Only the task's final model: V1 attention hypergraph + its multi-scale twin + the Dev-locked ensemble report.
+    """Install the final model checkpoints and generate the locked ensemble report.
     The original fold checkpoints in ``final_model/<task>/{v1,ms}`` are linked into the pipeline folders and reused
     instead of trained, so the Dev OOF numbers are the original ones."""
     from ..inference.final import install_final_models
 
     install_final_models(ws.paths, [ws.task.name])
-    hypergraph_screen(ws, names=[ws.task.v1_hg], force=force)
+    hypergraph_screen(ws, names=[ws.task.core_hypergraph], force=force)
     multiscale_screen(ws, force=force)
     out = paper_report(ws)
     if ws.task.original_final:
@@ -132,7 +131,7 @@ def final_models(ws: Workspace, force: bool = False) -> dict:
 
 
 def reproduction_report(ws: Workspace) -> pd.DataFrame:
-    """Final ensemble of this workspace vs the numbers printed by the original notebook (``TaskSpec.original_final``).
+    """Final ensemble of this workspace vs the locked reference values (``TaskSpec.original_final``).
     With the original fold checkpoints in place the Dev rows match exactly (their OOF files are reused); external
     rows match exactly when the features also come from the original caches (Colab), otherwise closely."""
     ref = ws.task.original_final

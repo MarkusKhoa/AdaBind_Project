@@ -15,9 +15,8 @@ models/                model registry (@register_model): residue MLP/KAN, fusion
 training/              modality packs, datasets, resume-safe CV trainers
 evaluation/            metrics, thresholds, ensembles, Dev-only selection rules
 reporting/             baselines, prediction export, paper-ready report, manifests
-analysis/              dataset anatomy audit
 tasks/                 TaskSpec per binding type (grids, names, hyper-parameters)
-pipelines/             notebook stages as functions: call these from notebooks/
+pipelines/             public pipeline stages for training, evaluation and inference
 inference/             frozen final models: final.py (final_model/ layout, profiles, thresholds),
                        predictor.py (single-protein API, exposed lazily as ``pbind.Predictor``)
 """

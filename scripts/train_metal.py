@@ -3,14 +3,14 @@
 
     1. feature store   : ESM-2 / AA / SPATIAL / LOCAL / ATOM / CHEM / MECH1 / MULTI2 / SEQCTX, computed once
                          -> <BASE>/feature_store/<split>/<BLOCK>.npy
-    2. final locked run: MLP on ESM+ATOM+CHEM+MULTI2, 5 official folds, exactly as notebook cell
-                         "11. FINAL LOCKED EXTERNAL RUN" -> weights in <BASE>/trained_models/<run-version>/metal_binding/
+    2. final locked run: MLP on ESM+ATOM+CHEM+MULTI2, 5 official folds, using the release training profile
+                         -> weights in <BASE>/trained_models/<run-version>/metal_binding/
     3. report          : reproduced vs original numbers -> results/<run-version>/metal_binding/
                          FINAL_reproduction_vs_original.csv
     4. inference       : TestSet300 + TestSetNew46 with these weights -> results/METAL_INFERENCE/.../<run-version>/
 
-The final model itself is NOT retrained: it lives in <BASE>/final_model/metal/mlp (notebooks/07, Colab T4,
-bit-exact) and scripts/infer_metal.py uses it. A run here gives the same numbers only on the same GPU/software.
+The frozen model itself is not retrained by this command. It lives in <BASE>/final_model/metal/mlp and
+scripts/infer_metal.py uses it. A local retraining run gives the same numbers only with matching hardware and software.
 
     python scripts/train_metal.py
     python scripts/train_metal.py --esm-batch-size 2      # if ESM-2 runs out of GPU memory

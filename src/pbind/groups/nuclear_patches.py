@@ -1,6 +1,6 @@
 """Candidate nucleic-acid-binding SURFACE PATCHES (label-free) for the patch hypergraph.
 
-V1  (18-d):  one 10 Å patch per K/R/H/N/Q/S/T/Y seed containing ≥1 K/R/H, top-128 by a
+Core  (18-d):  one 10 Å patch per K/R/H/N/Q/S/T/Y seed containing ≥1 K/R/H, top-128 by a
              cationic/polar plausibility score.
 MS  (24-d):  selective multi-scale (6/8/10/12 Å) surface patches: exposure-gated seeds/members,
              duplicate removal + Jaccard NMS (0.65), top-48.
@@ -16,8 +16,8 @@ from ..features.geometry import composition_entropy, exposure_proxy, frac, pairw
 from ..features.nuclear import GROUPS
 from .common import jaccard, to_edges
 
-V1_SEEDS = set("KRHNQSTY")
-V1_FEAT_DIM = 18
+CORE_SEEDS = set("KRHNQSTY")
+CORE_FEAT_DIM = 18
 MS_FEAT_DIM = 24
 MS_RADII = (6.0, 8.0, 10.0, 12.0)
 
@@ -31,7 +31,7 @@ def patch_features_v1(seq: str, coords: np.ndarray, members) -> np.ndarray:
     q = np.asarray([CHARGE.get(x, 0.0) for x in aa], dtype=np.float32)
     radial = np.linalg.norm(cc - cc.mean(axis=0)[None, :], axis=1)
     pair, _ = pairwise_stats(members, cc)
-    f = np.zeros(V1_FEAT_DIM, dtype=np.float32)
+    f = np.zeros(CORE_FEAT_DIM, dtype=np.float32)
     f[0] = min(n, 40) / 40.0
     for k, g in enumerate(("KR", "KRH", "DE", "POLAR", "AROM", "HYDRO"), start=1):
         f[k] = frac(G[g], aa)
@@ -53,7 +53,7 @@ def build_patches_v1(coords: np.ndarray, seq: str, radius: float = 10.0, max_pat
     tree = cKDTree(coords)
     candidates = {}
     for seed, a in enumerate(seq):
-        if a not in V1_SEEDS:
+        if a not in CORE_SEEDS:
             continue
         members = tuple(sorted(tree.query_ball_point(coords[seed], radius)))
         if len(members) < 4 or not any(seq[j] in GROUPS["KRH"] for j in members):
@@ -65,7 +65,7 @@ def build_patches_v1(coords: np.ndarray, seq: str, radius: float = 10.0, max_pat
         if old is None or score > old[0]:
             candidates[members] = (score, f)
     ranked = sorted(candidates.items(), key=lambda kv: kv[1][0], reverse=True)[:max_patches]
-    return to_edges([(m, f) for m, (_, f) in ranked], V1_FEAT_DIM)
+    return to_edges([(m, f) for m, (_, f) in ranked], CORE_FEAT_DIM)
 
 
 def patch_features_ms(seq: str, coords: np.ndarray, exposure: np.ndarray, members, radius: float) -> np.ndarray:

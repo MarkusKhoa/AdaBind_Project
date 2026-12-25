@@ -92,7 +92,7 @@ def shape_descriptors(points: np.ndarray) -> tuple[float, float, float]:
 def composition_entropy(aa, dtype=np.float32) -> float:
     """Shannon entropy of residue composition, normalized by log(20).
 
-    (nuclear V1 patches computed it in float64, the later builders in float32)
+    (the baseline nuclear patch generator computed it in float64, later builders use float32)
     """
     n = len(aa)
     probs = np.asarray([c / n for c in Counter(aa).values()], dtype=dtype)

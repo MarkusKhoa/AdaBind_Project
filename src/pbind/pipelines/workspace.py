@@ -62,12 +62,12 @@ class Workspace:
             raise RuntimeError("This stage needs the GEAR backend: open_workspace(..., with_backend=True)")
 
 
-def open_workspace(task: str | None = "nuclear", base=None, local=None, with_backend: bool = True,
+def open_workspace(task: str = "nuclear", base=None, local=None, with_backend: bool = True,
                    run_version: str | None = None, models=None, attach_evo: bool = True,
                    attach_esmif: bool = True, device=None, install_requirements: bool = True,
                    mount: bool = True, gear_dir=None, esm_batch_size: int = 8, backend: str = "native",
                    feature_groups=None, require_legacy: bool = False) -> Workspace:
-    """task: "nuclear" | "small" | "metal" | None (anatomy).
+    """Open a nuclear, small-molecule or metal workspace.
 
     backend="native" (default): features + standardized trainer from pbind itself (no Drive package).
     backend="gear": the Drive ``gear_ultimate`` package (needed only for EVO / graph / old grids).
@@ -98,8 +98,7 @@ def open_workspace(task: str | None = "nuclear", base=None, local=None, with_bac
     ws.gear = B.load_backend(paths, backend, prefer=prefer, install_requirements=install_requirements,
                              gear_dir=gear_dir)
     if run_version is None:
-        run_version = spec.gear_context_version if spec else (
-            METAL.CONTEXT_VERSION if task == "metal" else "all_bindings_anatomy_context")
+        run_version = spec.gear_context_version if spec else METAL.CONTEXT_VERSION
     if models is None:
         models = ("MLP", "KAN", "XGBoost") if task == "metal" else ("MLP",)
     extra = {}

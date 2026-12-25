@@ -1,8 +1,8 @@
 """Nuclear (nucleic-acid) binding: electrostatic surface-patch reasoning."""
-from ..features.nuclear import V1_DIMS
+from ..features.nuclear import CORE_DIMS
 from ..training.group_cv import LossConfig
 from ..training.loop import TrainConfig
-from .base import GridExtra, TaskSpec, V2Spec
+from .base import GridExtra, TaskSpec, MessageAblationSpec
 
 _ELECTRO_PATCH_HBOND = ["ESM", "ACCESS", "ELEC3D", "NA_SEQELECTRO32", "NA_PATCH3D40", "NA_TOPO12", "NA_HBOND16"]
 
@@ -10,7 +10,7 @@ NUCLEAR = TaskSpec(
     name="nuclear",
     label="nuclear_binding",
     gear_context_version="nuclear_ultimate_v1_context",
-    final_representation="ESM+PATCH_ORGANIZATION",  # LOCKED REPRESENTATION printed by the original notebook
+    final_representation="ESM+PATCH_ORGANIZATION",  # locked representation for the release profile
     original_final={  # NUCLEAR_ULTIMATE_V1_DATA_DRIVEN_PATCH, cell "DEV ENSEMBLE LOCK" + headline table
         "V1_Dev_mean_AUPRC": 0.5019338304768628, "final_Dev_mean_AUPRC": 0.5089611583669623, "final_w_V1": 0.7,
         "AUPRC": {("TestSet300", "FINAL_DEV_LOCKED_ENSEMBLE"): 0.432839, ("TestSet300", "V1_Attention"): 0.432288,
@@ -22,7 +22,7 @@ NUCLEAR = TaskSpec(
     run_root="NUCLEAR_ULTIMATE_V1_DATA_DRIVEN_PATCH",
     cache_root="nuclear_ultimate_v1",
     feature_families=("nuclear_v1",),
-    new_blocks=V1_DIMS,
+    new_blocks=CORE_DIMS,
     audit_blocks=("ESM", "ACCESS", "ELEC3D", "ENV", "SEQMOTIF", "SPATIAL"),
     family_grid_base={
         "ESM": ["ESM"],
@@ -79,8 +79,8 @@ NUCLEAR = TaskSpec(
         "NA_PatchHG_Attention": {"mode": "attention", "moe": False},
         "NA_PatchHG_GatedMoE": {"mode": "gated", "moe": True, "experts": 4},
     },
-    v1_hg="NA_PatchHG_Attention",
-    ms_hg="NA_PatchHG_Attention_MS",
+    core_hypergraph="NA_PatchHG_Attention",
+    multiscale_hypergraph="NA_PatchHG_Attention_MS",
     ms_run_root="NUCLEAR_V1_ATTENTION_V2_MULTISCALE_PATCH",
     ensemble_root="NUCLEAR_FINAL_V1_MS_ENSEMBLE",
     paper_root="NUCLEAR_FINAL_PAPER_READY",
@@ -96,7 +96,7 @@ NUCLEAR = TaskSpec(
         "ESM+ACCESS+ELEC3D", "ESM+BACKBONE_ATTRACTION", "ESM+PATCH_ORGANIZATION", "ESM+ELECTRO_PATCH",
         "ESM+ELECTRO_PATCH_HBOND", "ESM+ELECTRO_PATCH_HBOND+AROMCTRL", "ESM+ELECTRO_PATCH_HBOND+EVO",
     ),
-    v2=V2Spec(
+    message_ablation=MessageAblationSpec(
         run_root="NUCLEAR_V2_SELECTIVE_MULTISCALE",
         code_version="nuclear_v2_selective_multiscale_r1",
         bank="nuclear_patch_ms",
@@ -132,25 +132,4 @@ NUCLEAR = TaskSpec(
             ("CHEM", ["NA_HBOND16"]),
         ),
     ),
-    xtask={
-        "addin_root": "ADDIN_STANDALONE_NUCLEAR_EVO_XTASK",
-        "export_file": "NUCLEAR_DEV_OOF.csv.gz",
-        "counterpart_file": "SMALL_DEV_OOF.csv.gz",
-        "own_label_col": "y_nuclear",
-        "counterpart_label_col": "y_small",
-        "xtask_block": "XTASK_SMALL2_CLEAN",
-        "base_blocks": ["ESM", "ACCESS", "NA_PATCH3D40", "NA_TOPO12"],
-        "base_name": "N_BASE_PATCH_ORGANIZATION_CLEANV3",
-        "names": {
-            "xtask": "N_BASE_PLUS_XTASK_SMALL2_CLEANV3",
-            "evo": "N_BASE_PLUS_EVO_CLEANV3",
-            "evo_res": "N_BASE_PLUS_EVO_ACCESS_RES_CLEANV3",
-            "evo_xtask": "N_BASE_PLUS_EVO_XTASK_SMALL2_CLEANV3",
-        },
-        "run_version": "standalone_nuclear_evo_xtask_screen_CLEAN_V3_20260914",
-        # matched PatchHG(+EVO48) add-in (FINAL_PATCHHG_EVO48)
-        "evo_hg_root": ("ADDIN_STANDALONE_NUCLEAR_EVO_XTASK", "FINAL_PATCHHG_EVO48"),
-        "evo_hg_base_name": "PATCHHG_BASE_RECHECK_FINALV1",
-        "evo_hg_evo_name": "PATCHHG_EVO48_FINALV1",
-    },
 )

@@ -1,11 +1,11 @@
 """Residue <-> group (surface patch / pocket) bipartite hypergraph models.
 
-GroupHypergraph   = V1  NuclearPatchHypergraph / SmallPocketHypergraph
-                    (and the *_MS variants: same model, different static_dim)
-GroupMessageV2    = V2  NuclearPatchV2 (none | cross) / SmallPocketV2 (none | mean | cross)
+GroupHypergraph   = the core candidate-context model for nuclear patches and small-molecule pockets
+                    (the multi-scale variant uses the same model with a different static feature dimension)
+GroupContextMessage = the message-context ablation model with none, mean or cross-attention context
 
 ``group`` ("patch" | "pocket") only decides sub-module names, keeping the
-state_dict keys of the original notebooks (patch_static, pocket_mlp, ...).
+state_dict keys used by the release checkpoints (patch_static, pocket_mlp, ...).
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def _head(latent, drop):
 
 
 class GroupHypergraph(nn.Module):
-    """V1: residues -> group (mean+max+static) -> mean message back, added with a small learned alpha."""
+    """Residues send pooled context to candidate groups and receive a learned group message."""
 
     def __init__(self, dims, group="patch", static_dim=18, mode="gated", latent=192, moe=False,
                  experts=4, drop=0.2):
@@ -114,8 +114,8 @@ class GroupHypergraph(nn.Module):
         return (logits * torch.softmax(self.expert_gate(h), dim=1)).sum(dim=1)
 
 
-class GroupMessageV2(nn.Module):
-    """V2: attention residue encoder + group message (none | mean | cross-attention) with a
+class GroupContextMessage(nn.Module):
+    """Attention residue encoder plus group message (none, mean or cross-attention) with a
     residue-specific sigmoid gate (initialised ≈ 0.18)."""
 
     def __init__(self, dims, group="patch", static_dim=24, message_mode="cross", latent=192, heads=6, drop=0.20):

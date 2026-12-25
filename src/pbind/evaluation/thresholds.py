@@ -6,7 +6,7 @@ from sklearn.metrics import matthews_corrcoef
 
 
 def best_mcc_threshold(y, p, grid=None) -> tuple[float, float]:
-    """Grid search (0.01..0.99, 199 points) as in the V1 notebooks. Returns (threshold, mcc)."""
+    """Grid search (0.01..0.99, 199 points) on development predictions. Returns (threshold, MCC)."""
     grid = np.linspace(0.01, 0.99, 199) if grid is None else grid
     best = (-999.0, None)
     for t in grid:

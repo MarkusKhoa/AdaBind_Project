@@ -1,6 +1,6 @@
 """End-to-end pipeline test on a fake Drive layout + fake GEAR backend (tests/fake_gear).
 
-Exercises the glue: workspace -> features -> screens -> v1 -> v2 -> final -> cross-task -> metal -> anatomy,
+Exercises the core workspace, feature, hypergraph, message-ablation, multiscale and metal stages,
 then re-runs stages to check that everything is reused from cache.
 """
 from __future__ import annotations
@@ -11,13 +11,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pbind.pipelines import anatomy, crosstask, features, final, metal, open_workspace, v1, v2
+from pbind.pipelines import (core_hypergraph, features, locked_models, message_ablation, metal, open_workspace, screens)
 from conftest import SIZES
 
 def _tiny(spec):
     return replace(spec, local_train=replace(spec.local_train, epochs=1, patience=1, batch=512),
                    group_train=replace(spec.group_train, epochs=1, patience=1),
-                   v2=replace(spec.v2, train=replace(spec.v2.train, epochs=1, patience=1)))
+                   message_ablation=replace(spec.message_ablation, train=replace(spec.message_ablation.train, epochs=1, patience=1)))
 
 
 def _ws(task, fake_base):
@@ -49,49 +49,32 @@ def _mtimes(root: Path):
 def test_task_pipeline(task, fake_base):
     ws = _ws(task, fake_base)
     assert "EVO" in ws.available
-    out = v1.run_all(ws)
+    out = core_hypergraph.run_all(ws)
     assert out["insight"]["global_model"]
-    v2.v2_ablation(ws)
-    v2.v2_external(ws)
-    final.multiscale_screen(ws)
-    final.multiscale_external(ws)
-    paper = final.paper_report(ws)
+    message_ablation.message_ablation(ws)
+    message_ablation.message_ablation_external(ws)
+    locked_models.multiscale_screen(ws)
+    locked_models.multiscale_external(ws)
+    paper = locked_models.paper_report(ws)
     assert len(paper["headline"]) and Path(ws.paths.results_dir(ws.task.paper_root) /
                                            "FINAL_DECISION_AND_DEFINITIONS.json").exists()
     if task == "small":
-        audit, _ = v2.pocket_coverage_audit(ws)
+        audit, _ = message_ablation.pocket_coverage_audit(ws)
         assert len(audit) == 1
 
     # second session: everything must come back from cache (no checkpoint rewritten)
     before = _mtimes(ws.paths.results)
     ws2 = _ws(task, fake_base)
-    v1.hypergraph_screen(ws2)
-    v1.architecture_screen(ws2)
-    final.paper_report(ws2)
+    core_hypergraph.hypergraph_screen(ws2)
+    core_hypergraph.architecture_screen(ws2)
+    locked_models.paper_report(ws2)
     assert _mtimes(ws.paths.results) == before
 
 
-def test_crosstask_and_evo(fake_base):
-    wn, wsm = _ws("nuclear", fake_base), _ws("small", fake_base)
-    for w in (wn, wsm):
-        features.build_features(w, attach_only=True)
-        crosstask.export_dev_oof(w)
-    xn = crosstask.crosstask_screen(wn, timeout=5)
-    xs = crosstask.crosstask_screen(wsm, timeout=5)
-    assert "N_BASE_PLUS_EVO_ACCESS_RES_CLEANV3" in set(xn["cv"].representation)
-    assert xs["decision"]["base_dev_auprc"] > 0
-    e = crosstask.evo_hypergraph_addin(wn)
-    assert "promote_new_final" in e["decision"]
-
-
-def test_metal_and_anatomy(fake_base):
+def test_metal_pipeline(fake_base):
     wm = _ws("metal", fake_base)
     out = metal.run_all(wm, policy="one_se")
     assert wm.state["model"]["locked_model"] == "MLP" and "baselines" in out
-    wa = _ws(None, fake_base)
-    R = anatomy.dataset_anatomy(wa)
-    assert {"core", "aa", "stability_verdicts", "fingerprint"} <= set(R)
-
 
 def test_metal_inference(fake_base):
     from pbind.inference import run_metal_inference

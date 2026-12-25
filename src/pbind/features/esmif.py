@@ -1,16 +1,16 @@
-"""ESM-IF1 encoder embeddings on the ESMFold chain-A structures (the `ESMIF_EF` block of the V3 models).
+"""ESM-IF1 encoder embeddings on the ESMFold chain-A structures used by the augmented profiles.
 
 NOTE — there are two different ESM-IF caches in this project, and they are not interchangeable:
 
     ESMIF      <BASE>/cache/{gear_metal_v3,nuclear_ultimate_v1}/esmif_v1/<split>/esm_if/<pid>.npy
                float32, attached by ``backend.gear.attach_esmif_if_cached``; used by the metal screens.
     ESMIF_EF   <BASE>/cache/gear_metal_v3/esmif_esmfold_v1/<split>/esm_if/<pid>.npy
-               float16, the block the nuclear / small V3 members were trained on (cell V3-3 of
-               notebooks/09_* and 10_*). "EF" = the ESMFold chain-A structures, which is what this module builds.
+               float16, the block used by the augmented nuclear and small profiles. "EF" = the ESMFold chain-A
+               structures, which is what this module builds.
 
 Fed to the trained models as float32 after the float16 round-trip (``inference/final.py`` "dtype_notes").
 
-Computing it needs the fair-esm environment of ``docs/FOUNDATION_MODELS.md`` section 5 (python 3.10,
+Computing it needs the fair-esm environment described in ``REPRODUCIBILITY.md`` (python 3.10,
 torch 2.4.1, fair-esm 2.0.0, biotite 0.41.2, torch-scatter, torch-geometric), which is deliberately NOT a
 dependency of this package. In the normal environment the block is imported from the cache above; if it is
 missing, build it in the ESM-IF environment with ``scripts/esmif_embed.py`` and drop the .npy files in.
@@ -54,7 +54,7 @@ def load_esmif(device=None):
         from esm.inverse_folding.util import CoordBatchConverter
     except Exception as e:
         raise RuntimeError(
-            "ESM-IF needs the fair-esm environment (docs/FOUNDATION_MODELS.md section 5), which this package "
+            "ESM-IF needs the fair-esm environment described in REPRODUCIBILITY.md, which this package "
             "does not depend on. Either copy the cache to <BASE>/cache/" + LEGACY_SUBDIR +
             "/<split>/esm_if/<prot_id>.npy, or build it there with scripts/esmif_embed.py."
         ) from e

@@ -1,18 +1,18 @@
 #!/usr/bin/env python
 """Final metrics for Tables 3-5, Figure 2 and Section 3.5, recomputed from the saved predictions of the final models.
 
-The predictions are the ones notebook 16 (16_BOOTSTRAP_CI_ALL_colab) assembles from Drive: metal ensemble CSVs, the
+The predictions are the ones the locked bootstrap release profile (16_BOOTSTRAP_CI_ALL_colab) assembles from Drive: metal ensemble CSVs, the
 member .npz files of the hypergraph models combined with the locked weights of FINAL_DECISION.json, and the reproduced
 baseline predictions. Copy them under --base with the Drive layout (data/, results/, baseline_reproduction_master_v6/).
 
     python scripts/finalize_metrics.py [--base data/drive_inputs] [--out reports/finalize_results] [--boot 10000]
 
 Two gates stop the run before anything is written:
-  1. every AUPRC, AUROC and protein-mean F1/MCC (point value and 95% interval) must equal notebook 16
+  1. every AUPRC, AUROC and protein-mean F1/MCC (point value and 95% interval) must equal the locked bootstrap release values
      (results/CI_BOOTSTRAP_ALL/CI_ALL_8_METRICS_B10000.csv), so the inputs and the protein resampling are the same;
   2. per-protein precision and recall of bindEmbed21DL and bindNode24 (metal, small, TestSet300) must match the values
      the two papers publish, so the averaging rule is the one used in the manuscript tables.
-Uncertainty is the SD of the 10,000 protein-bootstrap replicates (seed 2026, notebook 16's resampling).
+Uncertainty is the SD of the 10,000 protein-bootstrap replicates (seed 2026, locked bootstrap resampling).
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ LABEL_COLS = ("metal_binding", "small_binding", "nuclear_binding")
 EXCLUDED_DEV = {"C8BD48", "P84801", "Q00277", "Q9NZV6"}  # ESMFold does not reproduce their sequence
 NPZ_KEY = {"DevSet1010": "oof", "TestSet300": "TestSet300", "TestSetNew46": "TestSetNew46"}
 METAL_STEM = "MLP__ESM__Atomic__Chem__MULTI2__ESMIF"
-METAL_THRESHOLD = 0.9148463010787964  # OOF_tuned_threshold of external_summary.csv (notebook 16, THR['metal'])
+METAL_THRESHOLD = 0.9148463010787964  # OOF_tuned_threshold of external_summary.csv (locked bootstrap release, THR['metal'])
 BASELINES = {"metal": ["bindEmbed21DL", "bindNode24", "ESMBind_7ion_max_TRANSFER", "MetalBind_13ion_max_TRANSFER"],
              "small": ["bindEmbed21DL", "bindNode24"], "dna": ["bindEmbed21DL", "bindNode24"],
              "rna": ["bindEmbed21DL", "bindNode24"]}
@@ -49,7 +49,7 @@ PUBLISHED = {("metal", "bindEmbed21DL"): (0.23, 0.25), ("small", "bindEmbed21DL"
 METRICS = ("AUPRC", "AUROC", "precision", "recall", "F1", "MCC")
 
 
-# ---------------------------------------------------------------- data (notebook 16, cells 2 and 4)
+# ---------------------------------------------------------------- data (locked bootstrap release, data preparation)
 def load_splits(base: Path):
     folds, dev_order = {}, []
     for k in range(1, 6):
@@ -99,7 +99,7 @@ def dna_rna_labels(split_df, y, prot, kinds_json: Path):
     return yt, keep, prot_k
 
 
-# ---------------------------------------------------------------- predictions (notebook 16, cells 9 and 12)
+# ---------------------------------------------------------------- predictions (locked bootstrap release, prediction assembly)
 def load_member(pred_dir: Path, name: str) -> dict:
     if "_bag" in name:
         seeds = [load_member(pred_dir, f"{name.rsplit('_bag', 1)[0]}_s{i}") for i in range(3)]
@@ -135,7 +135,7 @@ def prep(p):
 
 
 def curve_metrics(y, w, pr) -> tuple[float, float]:
-    """Weighted AUPRC and AUROC, identical to sklearn's with sample_weight (notebook 16, _metrics)."""
+    """Weighted AUPRC and AUROC, identical to sklearn's with sample_weight (locked bootstrap release, metric implementation)."""
     order, last = pr
     tp = np.cumsum((w * y)[order])[last]
     fp = np.cumsum((w * (1 - y))[order])[last]
@@ -179,7 +179,7 @@ def score(y, prot, models: dict, boot: int, seed: int):
     for _ in range(boot):
         cnt = np.bincount(rng.integers(0, n, n), minlength=n).astype(float)
         w = cnt[prot]
-        if np.sum(w * y) == 0:  # same skip rule as notebook 16
+        if np.sum(w * y) == 0:  # same skip rule as the locked bootstrap release
             continue
         for m in models:
             a, r = curve_metrics(y, w, pre[m])
@@ -293,7 +293,7 @@ def main() -> int:
             print(f"{t:5s} {s:12s} done", flush=True)
     tab = pd.DataFrame(rows)
 
-    # gate 1: notebook 16
+    # gate 1: locked bootstrap release
     ref = pd.read_csv(base / "results/CI_BOOTSTRAP_ALL/CI_ALL_8_METRICS_B10000.csv")
     ref.columns = [c.strip() for c in ref.columns]
     name = {"AUPRC": "AUPRC", "AUROC": "AUROC", "F1": "protein_mean_F1", "MCC": "protein_mean_MCC"}
@@ -318,7 +318,7 @@ def main() -> int:
     gate3 = max(abs(areas[(r.task, r.split)][r.method][r.metric] - r.value)
                 for r in tab[tab.metric.isin(["AUPRC", "AUROC"])].itertuples())
     print(f"gate 3 (curve areas vs table values): max |difference| = {gate3:.2e}")
-    print(f"gate 1 (notebook 16): max |difference| = {gate1_max:.2e}")
+    print(f"gate 1 (locked bootstrap release): max |difference| = {gate1_max:.2e}")
     print("gate 2 (published per-protein precision/recall):", json.dumps(gate2))
 
     # Table 5(c): development fold means, hypergraph with broad candidates, without and with ESM-IF1
@@ -379,7 +379,7 @@ def main() -> int:
                 "uncertainty": "SD (ddof=1) of protein-bootstrap replicates; ci = percentile 95%",
                 "per_protein_rule": "per-protein value, mean over proteins with TP+FP+FN>0; precision 0 when no "
                                     "residue is predicted (as bindEmbed21DL/bindNode24)",
-                "thresholds": {**thr, "baselines": 0.5}, "gate1_max_abs_diff_vs_notebook16": gate1_max,
+                "thresholds": {**thr, "baselines": 0.5}, "gate1_max_abs_diff_vs_reference": gate1_max,
                 "gate2_published_vs_ours": gate2,
                 "outputs": {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
                             for p in sorted(out.rglob("*.csv"))},

@@ -1,5 +1,5 @@
 from . import metal
-from .base import GridExtra, TaskSpec, V2Spec
+from .base import GridExtra, TaskSpec, MessageAblationSpec
 from .nuclear import NUCLEAR
 from .small import SMALL
 

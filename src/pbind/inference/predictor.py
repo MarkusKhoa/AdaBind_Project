@@ -2,13 +2,13 @@
 
     from pbind import Predictor
     P = Predictor(final_model_dir, weights_dir, profile="final")       # load once (e.g. at server start)
-    result = P.predict(sequence, "metal", pdb=pdb_text)               # dict, format of docs/APP_INTEGRATION.md
+    result = P.predict(sequence, "metal", pdb=pdb_text)               # residue-level prediction dictionary
 
 Every step reproduces the training pipeline:
   * structure  the ESMFold PDB as given (GEAR blocks: ATOM/CHEM/MULTI2/ACCESS) and its exact-sequence chain-A copy
                (NA_* / SM_* blocks, patch / pocket banks), exactly like the training caches;
   * embeddings ESM-2 (fp32 forward, stored fp16), ProtT5 (fp16 on GPU / fp32 on CPU, stored fp16), ESM-IF (512-d,
-               computed by the caller in its own environment, see docs/FOUNDATION_MODELS.md, or in-process when
+               computed by the caller in its own environment, see REPRODUCIBILITY.md, or in-process when
                ``fair-esm`` is importable); ESM-IF enters the metal MLP as float32 and the hypergraphs fp16-rounded;
   * models     final_model/manifest.json: profile terms, weights, thresholds; every checkpoint is sha1-checked
                against the manifest before it is loaded.
@@ -191,7 +191,7 @@ class Predictor:
         return h[0, :len(seq)].float().cpu().numpy().astype(np.float16)
 
     def esmif(self, chain_pdb: Path, seq: str) -> np.ndarray:
-        """In-process ESM-IF (needs the fair-esm environment of docs/FOUNDATION_MODELS.md section 5)."""
+        """In-process ESM-IF, which needs the fair-esm environment described in REPRODUCIBILITY.md."""
         try:
             import esm
             import esm.inverse_folding

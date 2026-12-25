@@ -1,4 +1,4 @@
-"""Stages after the representation lock (nuclear / small V1):
+"""Core candidate-context stages for nuclear and small-molecule tasks:
 
 modalities -> fusion architecture screen -> patch/pocket hypergraph screen -> global Dev lock
 -> Dev-OOF thresholds -> external evaluation -> baselines / insight / manifest.
@@ -78,7 +78,7 @@ def _group_dataset(ws, split, df, spec, bank):
 
 
 def hypergraph_screen(ws: Workspace, names=None, force: bool = False) -> dict:
-    """V1 patch/pocket hypergraph screen (Gated / Attention / GatedMoE) on the V1 group bank."""
+    """Candidate-context architecture screen on the core patch or pocket bank."""
     rep = representation(ws)
     spec, dims = modalities(ws)
     bank = group_bank(ws, "v1")
@@ -244,7 +244,7 @@ def manifest(ws: Workspace) -> dict:
 
 
 def run_all(ws: Workspace) -> dict:
-    """The whole V1 notebook, in order. Every step resumes from cache."""
+    """Run the complete core training sequence. Every step resumes from cache."""
     from .screens import family_screen, mechanism_ladder
 
     family_screen(ws)

@@ -1,8 +1,8 @@
 """Small-molecule binding: pocket accessibility / geometry + aromatic/hydrophobic chemistry."""
-from ..features.small import V1_DIMS
+from ..features.small import CORE_DIMS
 from ..training.group_cv import LossConfig
 from ..training.loop import TrainConfig
-from .base import GridExtra, TaskSpec, V2Spec
+from .base import GridExtra, TaskSpec, MessageAblationSpec
 
 _POCKET_CHEM = ["ESM", "ACCESS", "SM_POCKET3D44", "SM_TOPO16", "SM_SEQCHEM32", "SM_AROMSTACK12", "SM_LIGCHEM20"]
 
@@ -10,7 +10,7 @@ SMALL = TaskSpec(
     name="small",
     label="small_binding",
     gear_context_version="small_ultimate_v1_context",
-    final_representation="ESM+POCKET_GEOMETRY",  # LOCKED REPRESENTATION printed by the original notebook
+    final_representation="ESM+POCKET_GEOMETRY",  # locked representation for the release profile
     original_final={  # SMALL_ULTIMATE_V1_DATA_DRIVEN_POCKET, cell "DEV ENSEMBLE LOCK" + headline table
         "V1_Dev_mean_AUPRC": 0.39764655317751607, "final_Dev_mean_AUPRC": 0.4092833208152622, "final_w_V1": 0.6,
         "AUPRC": {("TestSet300", "FINAL_DEV_LOCKED_ENSEMBLE"): 0.446015, ("TestSet300", "V1_Attention"): 0.440255,
@@ -22,7 +22,7 @@ SMALL = TaskSpec(
     run_root="SMALL_ULTIMATE_V1_DATA_DRIVEN_POCKET",
     cache_root="small_ultimate_v1",
     feature_families=("small_v1",),
-    new_blocks=V1_DIMS,
+    new_blocks=CORE_DIMS,
     audit_blocks=("ESM", "ACCESS", "ATOM", "CHEM", "TOPO", "SOLV", "SPATIAL", "LOCAL", "SEQMOTIF"),
     family_grid_base={
         "ESM": ["ESM"],
@@ -77,8 +77,8 @@ SMALL = TaskSpec(
         "SM_PocketHG_Attention": {"mode": "attention", "moe": False},
         "SM_PocketHG_GatedMoE": {"mode": "gated", "moe": True, "experts": 4},
     },
-    v1_hg="SM_PocketHG_Attention",
-    ms_hg="SM_PocketHG_Attention_MS",
+    core_hypergraph="SM_PocketHG_Attention",
+    multiscale_hypergraph="SM_PocketHG_Attention_MS",
     ms_run_root="SMALL_V1_ATTENTION_MULTISCALE_POCKETS",
     ensemble_root="SMALL_FINAL_V1_MS_ENSEMBLE",
     paper_root="SMALL_FINAL_PAPER_READY",
@@ -89,7 +89,7 @@ SMALL = TaskSpec(
         "ESM+ACCESS+TOPO", "ESM+POCKET_GEOMETRY", "ESM+AROM_HYDRO", "ESM+LIGAND_CHEMISTRY", "ESM+POCKET_CHEM",
         "ESM+POCKET_CHEM+SOLV", "ESM+POCKET_CHEM+ATOM_CHEM_CONTROL", "ESM+POCKET_CHEM+EVO_CONTROL",
     ),
-    v2=V2Spec(
+    message_ablation=MessageAblationSpec(
         run_root="SMALL_V2_MATCHED_POCKET_REASONING",
         code_version="small_v2_matched_pocket_reasoning_r1",
         bank="small_pocket_v1",
@@ -115,20 +115,4 @@ SMALL = TaskSpec(
         loss=LossConfig(kind="v2", lam=0.15, margin=0.50, k_min=8, k_max=48),
         train=TrainConfig(batch=4, epochs=36, patience=6, lr=3e-4, weight_decay=1e-4, seed_offset=900),
     ),
-    xtask={
-        "addin_root": "ADDIN_STANDALONE_SMALL_XTASK",
-        "export_file": "SMALL_DEV_OOF.csv.gz",
-        "counterpart_file": "NUCLEAR_DEV_OOF.csv.gz",
-        "own_label_col": "y_small",
-        "counterpart_label_col": "y_nuclear",
-        "xtask_block": "XTASK_NUCLEAR2_CLEAN",
-        "base_blocks": ["ESM", "ACCESS", "SM_POCKET3D44", "SM_TOPO16"],
-        "base_name": "S_BASE_POCKET_GEOMETRY_CLEANV3",
-        "names": {
-            "xtask": "S_BASE_PLUS_XTASK_NUCLEAR2_CLEANV3",
-            "evo": "S_BASE_PLUS_EVO_CONTROL_CLEANV3",
-            "evo_xtask": "S_BASE_PLUS_EVO_XTASK_NUCLEAR2_CLEANV3",
-        },
-        "run_version": "standalone_small_xtask_screen_CLEAN_V3_20260914",
-    },
 )

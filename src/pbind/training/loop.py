@@ -19,7 +19,7 @@ class TrainConfig:
     lr: float = 3e-4
     weight_decay: float = 1e-4
     seed: int = 2026
-    seed_offset: int = 0  # notebook convention: local +0, V1 group +100, nuclear V2 +700, small V2 +900
+    seed_offset: int = 0  # release convention: local +0, group +100, message-context ablations +700/+900
     grad_clip: float = 5.0
     log_every: int = 5
 

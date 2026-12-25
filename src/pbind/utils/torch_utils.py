@@ -17,7 +17,7 @@ def get_device(device: str | torch.device | None = None) -> torch.device:
 
 
 def seed_everything(seed: int) -> None:
-    """Same seeding as the notebooks (torch + numpy), plus python's random."""
+    """Seed torch, NumPy and Python's random module consistently across runs."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)

@@ -1,6 +1,6 @@
 """Per-residue multimodal fusion models (input: dict modality -> (N, d) tensor).
 
-State-dict key names are identical to the original notebooks, so fold checkpoints
+State-dict key names are stable across release runs, so fold checkpoints
 saved under results/*/custom_states/<arch>/fold*.pt load directly.
 """
 from __future__ import annotations
@@ -133,7 +133,7 @@ class LatentExpertMoE(nn.Module):
 
 
 def fusion_factory(dims, residual_key: str, prefix: str, residual_name: str, moe_name: str) -> dict:
-    """Architecture registry in the order the notebooks screened them."""
+    """Architecture registry in the order used by the release screening profile."""
     reg = {
         "ConcatMLP": lambda d: ConcatMLP(d),
         "ProjectedConcat": lambda d: ProjectedConcat(d),

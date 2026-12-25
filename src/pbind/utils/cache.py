@@ -1,10 +1,10 @@
 """Cache helpers. Every expensive step in pbind goes through one of these.
 
-Rules (same as the original notebooks, made explicit):
+Rules are explicit and stable across release runs:
   * a cached artifact is reused only if it loads AND passes validation
     (shapes, lengths, finiteness, meta keys); otherwise it is rebuilt;
   * ``force=True`` always rebuilds;
-  * writes are atomic (tmp file + os.replace) so an interrupted Colab
+  * writes are atomic (tmp file + os.replace) so an interrupted
     session never leaves a half-written cache that later looks valid.
 """
 from __future__ import annotations
@@ -197,7 +197,7 @@ def cached_json(fp, build: Callable[[], Any], force: bool = False):
 
 # ------------------------------------------------------------------ fold artifacts
 class FoldArtifacts:
-    """``fold{k}.pt`` + ``fold{k}_val.npy`` + ``fold{k}.json`` (layout of the original notebooks).
+    """``fold{k}.pt`` + ``fold{k}_val.npy`` + ``fold{k}.json`` (the standard fold artifact layout).
 
     A fold is reused only if all three files exist, the meta matches ``expect``
     on every given key, and the validation prediction has the expected length

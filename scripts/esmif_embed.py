@@ -2,7 +2,7 @@
 """ESM-IF1 embedding exactly as computed for the training features: ESMBind multi_modal_binding/
 get_esm_if_embedding.py (commit 5d81fb5b) with the device fix of get_encoder_output. Standalone (no pbind import):
 run it in the ESM-IF environment (python 3.10, torch 2.4.1, fair-esm 2.0.0, biotite 0.41.2, torch-scatter 2.1.2,
-torch-geometric 2.6.1; see docs/FOUNDATION_MODELS.md section 5).
+torch-geometric 2.6.1; see REPRODUCIBILITY.md for the optional environment details).
 
     python esmif_embed.py --pdb query.pdb --sequence MKT... --out query.ESMIF.npy
     python esmif_embed.py --golden-dir golden_set --out-dir my_embeddings     # -> <prot_id>.ESMIF.npy for

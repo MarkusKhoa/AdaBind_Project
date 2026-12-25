@@ -93,7 +93,7 @@ def official_order(folds: dict[int, list[str]]) -> list[str]:
 
 
 def fold_frames(dev: pd.DataFrame, folds: dict[int, list[str]], fold: int):
-    """(train_df, val_df) for one fold, preserving DevSet1010 order (as the notebooks did)."""
+    """(train_df, val_df) for one fold, preserving DevSet1010 order ."""
     val = set(folds[fold])
     return dev[~dev.prot_id.isin(val)].copy(), dev[dev.prot_id.isin(val)].copy()
 
