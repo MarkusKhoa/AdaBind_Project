@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "manuscript_commit": "85aeb245538e8f997390831f71d33d30dc5c6f63",
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 2026
+  },
+  "development_exclusions": [
+    "C8BD48",
+    "P84801",
+    "Q00277",
+    "Q9NZV6"
+  ],
+  "inputs": {
+    "DevSet1010.csv.gz": "0a755db4bdf5e13888b035ffacb859258d53797119c2bb7d54960380fce9e54b",
+    "TestSet300.csv.gz": "77a0a772cf78913ed860465ff79346e2303d5ad03f5046bddae17aa1d793d5e8",
+    "TestSetNew46.csv.gz": "ee2442ccd2aabd843afa898c2bff80a8859144b00056e36b2dd94f7f5ff3b75d",
+    "folds/dev_folds.csv": "e8f665540e4ab6b76be1e113e99dc662bb1d853fd27c1aed269119c7dac47ebb",
+    "labels/devset1010_binding_sites.csv": "c183ed95350fb077b5b2f9faba21f2b9d90d93bfe6052dbb86170314f9433721",
+    "labels/dna_rna_kinds.csv": "520f25531a90c4ab9cd04335665b0365d71f670a123763e6bb0aab3f672adcb4",
+    "labels/testset300_binding_sites.csv": "b77f17c328a2e6b37a689e18de388c6aed3596cbd7a4a0d017f912c4ef941003",
+    "labels/testsetnew46_binding_sites.csv": "43bda8c8ccecccf2324d4d4d0abb4aa3d9a55a6e75d3d6c1c38dc4311a3366ef"
+  },
+  "profiles": {
+    "metal": {
+      "profile": "coordination_mlp_esmif",
+      "label": "y_metal_binding",
+      "threshold": 0.9148463010787964,
+      "methods": {
+        "AdaBind": 0.9148463010787964,
+        "ESMBind": 0.5,
+        "MetalBind": 0.5,
+        "bindNode24": 0.5,
+        "bindEmbed21DL": 0.5,
+        "P2Rank": 0.6227
+      },
+      "checkpoint_inference": true
+    },
+    "small": {
+      "profile": "core_pocket_hypergraph_esmif",
+      "label": "y_small_binding",
+      "threshold": 0.5584848484848485,
+      "methods": {
+        "AdaBind": 0.5584848484848485,
+        "bindNode24": 0.5,
+        "bindEmbed21DL": 0.5,
+        "P2Rank": 0.4586,
+        "AF2BIND": 0.4901010101010101
+      },
+      "checkpoint_inference": false
+    },
+    "dna": {
+      "profile": "dna_V1_bag",
+      "label": "y_dna",
+      "threshold": 0.6304040404040404,
+      "methods": {
+        "AdaBind": 0.6304040404040404,
+        "bindNode24": 0.5,
+        "bindEmbed21DL": 0.5
+      },
+      "checkpoint_inference": false
+    },
+    "rna": {
+      "profile": "rna_V1_bag",
+      "label": "y_rna",
+      "threshold": 0.8102020202020203,
+      "methods": {
+        "AdaBind": 0.8102020202020203,
+        "bindNode24": 0.5,
+        "bindEmbed21DL": 0.5
+      },
+      "checkpoint_inference": false
+    },
+    "nuclear": {
+      "profile": "core_patch_hypergraph_esmif",
+      "label": "y_nuclear_binding",
+      "threshold": 0.8012121212121213,
+      "methods": {
+        "AdaBind": 0.8012121212121213
+      },
+      "checkpoint_inference": false
+    }
+  },
+  "expected_tables": {
+    "TestSet300": {
+      "metal": {
+        "AdaBind": {
+          "AUPRC": [0.386, 0.052],
+          "AUROC": [0.845, 0.024],
+          "precision": [0.409, 0.036],
+          "recall": [0.34, 0.032],
+          "F1": [0.354, 0.031],
+          "MCC": [0.36, 0.032]
+        },
+        "ESMBind": {
+          "AUPRC": [0.343, 0.046],
+          "AUROC": [0.833, 0.029],
+          "precision": [0.304, 0.027],
+          "recall": [0.271, 0.025],
+          "F1": [0.267, 0.024],
+          "MCC": [0.271, 0.024]
+        },
+        "bindNode24": {
+          "AUPRC": [0.321, 0.044],
+          "AUROC": [0.833, 0.028],
+          "precision": [0.296, 0.026],
+          "recall": [0.265, 0.025],
+          "F1": [0.257, 0.024],
+          "MCC": [0.262, 0.024]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.307, 0.042],
+          "AUROC": [0.823, 0.03],
+          "precision": [0.231, 0.021],
+          "recall": [0.245, 0.024],
+          "F1": [0.219, 0.02],
+          "MCC": [0.222, 0.021]
+        },
+        "MetalBind": {
+          "AUPRC": [0.203, 0.028],
+          "AUROC": [0.826, 0.035],
+          "precision": [0.17, 0.015],
+          "recall": [0.256, 0.022],
+          "F1": [0.19, 0.016],
+          "MCC": [0.192, 0.017]
+        },
+        "P2Rank": {
+          "AUPRC": [0.046, 0.009],
+          "AUROC": [0.677, 0.025],
+          "precision": [0.084, 0.014],
+          "recall": [0.125, 0.02],
+          "F1": [0.083, 0.013],
+          "MCC": [0.083, 0.014]
+        }
+      },
+      "small": {
+        "AdaBind": {
+          "AUPRC": [0.486, 0.022],
+          "AUROC": [0.885, 0.009],
+          "precision": [0.435, 0.021],
+          "recall": [0.417, 0.021],
+          "F1": [0.387, 0.018],
+          "MCC": [0.375, 0.018]
+        },
+        "bindNode24": {
+          "AUPRC": [0.432, 0.019],
+          "AUROC": [0.87, 0.01],
+          "precision": [0.397, 0.02],
+          "recall": [0.392, 0.02],
+          "F1": [0.353, 0.017],
+          "MCC": [0.337, 0.016]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.394, 0.018],
+          "AUROC": [0.864, 0.01],
+          "precision": [0.345, 0.018],
+          "recall": [0.371, 0.019],
+          "F1": [0.331, 0.016],
+          "MCC": [0.308, 0.016]
+        },
+        "P2Rank": {
+          "AUPRC": [0.361, 0.025],
+          "AUROC": [0.824, 0.012],
+          "precision": [0.325, 0.024],
+          "recall": [0.278, 0.021],
+          "F1": [0.274, 0.02],
+          "MCC": [0.27, 0.02]
+        },
+        "AF2BIND": {
+          "AUPRC": [0.318, 0.022],
+          "AUROC": [0.834, 0.014],
+          "precision": [0.337, 0.018],
+          "recall": [0.336, 0.019],
+          "F1": [0.298, 0.015],
+          "MCC": [0.278, 0.015]
+        }
+      },
+      "dna": {
+        "AdaBind": {
+          "AUPRC": [0.472, 0.04],
+          "AUROC": [0.959, 0.005],
+          "precision": [0.469, 0.059],
+          "recall": [0.185, 0.034],
+          "F1": [0.229, 0.037],
+          "MCC": [0.251, 0.037]
+        },
+        "bindNode24": {
+          "AUPRC": [0.342, 0.046],
+          "AUROC": [0.946, 0.008],
+          "precision": [0.345, 0.047],
+          "recall": [0.272, 0.043],
+          "F1": [0.257, 0.036],
+          "MCC": [0.248, 0.035]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.312, 0.044],
+          "AUROC": [0.926, 0.011],
+          "precision": [0.313, 0.037],
+          "recall": [0.214, 0.032],
+          "F1": [0.227, 0.03],
+          "MCC": [0.219, 0.029]
+        }
+      },
+      "rna": {
+        "AdaBind": {
+          "AUPRC": [0.343, 0.171],
+          "AUROC": [0.89, 0.048],
+          "precision": [0.229, 0.12],
+          "recall": [0.113, 0.077],
+          "F1": [0.128, 0.078],
+          "MCC": [0.115, 0.061]
+        },
+        "bindNode24": {
+          "AUPRC": [0.07, 0.074],
+          "AUROC": [0.907, 0.043],
+          "precision": [0.043, 0.025],
+          "recall": [0.038, 0.024],
+          "F1": [0.036, 0.021],
+          "MCC": [0.029, 0.017]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.077, 0.076],
+          "AUROC": [0.882, 0.052],
+          "precision": [0.033, 0.017],
+          "recall": [0.028, 0.016],
+          "F1": [0.026, 0.014],
+          "MCC": [0.02, 0.011]
+        }
+      }
+    },
+    "TestSetNew46": {
+      "metal": {
+        "AdaBind": {
+          "AUPRC": [0.682, 0.102],
+          "AUROC": [0.976, 0.011],
+          "precision": [0.489, 0.11],
+          "recall": [0.454, 0.107],
+          "F1": [0.46, 0.105],
+          "MCC": [0.463, 0.105]
+        },
+        "ESMBind": {
+          "AUPRC": [0.615, 0.102],
+          "AUROC": [0.964, 0.014],
+          "precision": [0.321, 0.078],
+          "recall": [0.331, 0.082],
+          "F1": [0.319, 0.077],
+          "MCC": [0.32, 0.078]
+        },
+        "bindNode24": {
+          "AUPRC": [0.622, 0.11],
+          "AUROC": [0.967, 0.016],
+          "precision": [0.286, 0.077],
+          "recall": [0.296, 0.08],
+          "F1": [0.287, 0.077],
+          "MCC": [0.287, 0.077]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.613, 0.117],
+          "AUROC": [0.962, 0.017],
+          "precision": [0.252, 0.067],
+          "recall": [0.281, 0.074],
+          "F1": [0.262, 0.068],
+          "MCC": [0.26, 0.068]
+        },
+        "MetalBind": {
+          "AUPRC": [0.342, 0.079],
+          "AUROC": [0.927, 0.027],
+          "precision": [0.153, 0.038],
+          "recall": [0.274, 0.063],
+          "F1": [0.184, 0.043],
+          "MCC": [0.193, 0.045]
+        },
+        "P2Rank": {
+          "AUPRC": [0.059, 0.034],
+          "AUROC": [0.732, 0.045],
+          "precision": [0.052, 0.023],
+          "recall": [0.164, 0.069],
+          "F1": [0.072, 0.029],
+          "MCC": [0.078, 0.034]
+        }
+      },
+      "small": {
+        "AdaBind": {
+          "AUPRC": [0.47, 0.061],
+          "AUROC": [0.886, 0.022],
+          "precision": [0.369, 0.058],
+          "recall": [0.348, 0.059],
+          "F1": [0.318, 0.049],
+          "MCC": [0.293, 0.048]
+        },
+        "bindNode24": {
+          "AUPRC": [0.381, 0.057],
+          "AUROC": [0.872, 0.023],
+          "precision": [0.319, 0.05],
+          "recall": [0.355, 0.069],
+          "F1": [0.3, 0.051],
+          "MCC": [0.267, 0.051]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.316, 0.046],
+          "AUROC": [0.857, 0.019],
+          "precision": [0.314, 0.048],
+          "recall": [0.338, 0.059],
+          "F1": [0.286, 0.044],
+          "MCC": [0.254, 0.043]
+        },
+        "P2Rank": {
+          "AUPRC": [0.227, 0.055],
+          "AUROC": [0.782, 0.034],
+          "precision": [0.203, 0.059],
+          "recall": [0.179, 0.06],
+          "F1": [0.172, 0.055],
+          "MCC": [0.167, 0.054]
+        },
+        "AF2BIND": {
+          "AUPRC": [0.181, 0.039],
+          "AUROC": [0.734, 0.039],
+          "precision": [0.182, 0.037],
+          "recall": [0.21, 0.043],
+          "F1": [0.177, 0.036],
+          "MCC": [0.145, 0.035]
+        }
+      },
+      "dna": {
+        "AdaBind": {
+          "AUPRC": [0.279, 0.13],
+          "AUROC": [0.975, 0.01],
+          "precision": [0.333, 0.207],
+          "recall": [0.049, 0.036],
+          "F1": [0.083, 0.059],
+          "MCC": [0.117, 0.077]
+        },
+        "bindNode24": {
+          "AUPRC": [0.093, 0.068],
+          "AUROC": [0.961, 0.015],
+          "precision": [0.158, 0.075],
+          "recall": [0.202, 0.086],
+          "F1": [0.165, 0.072],
+          "MCC": [0.153, 0.069]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.066, 0.042],
+          "AUROC": [0.945, 0.018],
+          "precision": [0.141, 0.067],
+          "recall": [0.134, 0.064],
+          "F1": [0.118, 0.051],
+          "MCC": [0.112, 0.049]
+        }
+      },
+      "rna": {
+        "AdaBind": {
+          "AUPRC": [0.029, 0.02],
+          "AUROC": [0.891, 0.041],
+          "precision": [0.143, 0.124],
+          "recall": [0.25, 0.132],
+          "F1": [0.115, 0.082],
+          "MCC": [0.11, 0.091]
+        },
+        "bindNode24": {
+          "AUPRC": [0.049, 0.033],
+          "AUROC": [0.922, 0.029],
+          "precision": [0.145, 0.089],
+          "recall": [0.244, 0.103],
+          "F1": [0.086, 0.046],
+          "MCC": [0.101, 0.051]
+        },
+        "bindEmbed21DL": {
+          "AUPRC": [0.032, 0.016],
+          "AUROC": [0.891, 0.047],
+          "precision": [0.076, 0.04],
+          "recall": [0.235, 0.092],
+          "F1": [0.075, 0.031],
+          "MCC": [0.08, 0.031]
+        }
+      }
+    }
+  },
+  "checkpoint_inputs": {
+    "example/embeddings.npz": "8e67561dd5f8076ef69c4c2e811a17f2cd94ff60f1451d2b006c4328caff132f",
+    "example/input.json": "13199713c25967ff4bdb6f112ad159f6cee4d8d67c4351cc735a8a776d06f331",
+    "example/reference.npy": "bfc38f279ab77f0f233467c83c75d734f265260bb0399b30359a2c243d42a4de",
+    "example/structure.pdb": "78176df93986a9fef4c73f465dfe0ec96de7cd1daf50a5988e52ec905e333bac",
+    "manifest.json": "062697f91c8878bf856d91d1708818a7cfa6e359788306d9bef5fd94441d6a23",
+    "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold1.pt": "a3c696a316a18f12d6ff69aa77dab98424d415af28f5fd717e59b00e8f7c3ed3",
+    "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold2.pt": "cb144204050665c7ae07e23e67d0620ba3cd260609fe705418ab1365b6b6dec0",
+    "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold3.pt": "2e0e71e5d1d2905761d675c8a0b55da12328a426790b3b17c54416aa041347dd",
+    "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold4.pt": "ed14958accf36723c263e32dc0a022f7005d2341f15373fef9aa50e0568e6e6c",
+    "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold5.pt": "4b68e74c82727c57042b6ac62c7f7cbbe301772bf1b05ae67f9d6b026bf83d8a",
+    "example/pipeline_reference.npy": "a68c8edfc5f661a6d98beb2af37080bcad2fdee7ba3a195484b2cdaae4bc0bc5"
+  }
+}

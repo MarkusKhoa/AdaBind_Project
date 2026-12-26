@@ -32,9 +32,12 @@ def main():
     a = ap.parse_args()
 
     ws = open_workspace("metal", base=a.base, local=a.local, attach_evo=False, attach_esmif=False)
-    R = run_metal_inference(ws, a.split, force_retrain=a.force_retrain, force_predict=a.force_predict, out_dir=a.out,
-                            run_version=a.run_version)
-    print(json.dumps(R["summary"], indent=2, default=str))
+    try:
+        result = run_metal_inference(ws, a.split, force_retrain=a.force_retrain, force_predict=a.force_predict,
+                                     out_dir=a.out, run_version=a.run_version, require_checkpoints=not a.force_retrain)
+    except FileNotFoundError as exc:
+        ap.exit(1, f"{exc}\n")
+    print(json.dumps(result["summary"], indent=2, default=str))
 
 
 if __name__ == "__main__":

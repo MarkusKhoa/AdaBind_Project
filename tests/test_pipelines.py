@@ -81,6 +81,8 @@ def test_metal_inference(fake_base):
 
     wm = _ws("metal", fake_base)
     metal.run_all(wm)  # writes the locked decision + the original run's fold prediction pkls
+    with pytest.raises(FileNotFoundError, match="Missing metal fold checkpoints"):
+        run_metal_inference(wm, "TestSet300", require_checkpoints=True)
     first = run_metal_inference(wm, "TestSet300")
     s = first["summary"]
     assert s["folds_trained_in_this_call"] == [1, 2, 3, 4, 5]  # fake run saved no weights -> trained once

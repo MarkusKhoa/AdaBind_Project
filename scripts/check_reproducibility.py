@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,9 +21,11 @@ def check(root: Path) -> list[tuple[str, str, bool]]:
     license_file = root / "LICENSE"
     manifest = root / "release_manifest.json"
     readme_text = readme.read_text(encoding="utf-8") if readme.exists() else ""
-    archive_referenced = bool(re.search(re.escape(ARCHIVE_URL), readme_text))
-    manifest_text = manifest.read_text(encoding="utf-8").lower() if manifest.exists() else ""
-    archive_complete = archive_referenced and "pending" not in manifest_text
+    repro = root / "REPRODUCIBILITY.md"
+    archive_text = repro.read_text(encoding="utf-8") if repro.is_file() else ""
+    archive_referenced = ARCHIVE_URL in readme_text or ARCHIVE_URL in archive_text
+    metadata = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
+    archive_complete = archive_referenced and metadata.get("zenodo_record_status") == "verified"
     issues_referenced = bool(re.search(re.escape(ISSUES_URL), readme_text))
     install_documented = "conda env create -f environment.yml" in readme_text
     lint_configured = "[tool.ruff" in pyproject.read_text(encoding="utf-8") if pyproject.exists() else False

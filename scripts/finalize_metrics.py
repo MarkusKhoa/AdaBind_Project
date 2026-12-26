@@ -1,5 +1,7 @@
 #!/usr/bin/env python
-"""Final metrics for Tables 3-5, Figure 2 and Section 3.5, recomputed from the saved predictions of the final models.
+"""Recompute metrics for the archived benchmark configuration.
+
+Use reproduce_manuscript.py to evaluate the current manuscript release.
 
 The predictions are the ones the locked bootstrap release profile (16_BOOTSTRAP_CI_ALL_colab) assembles from Drive: metal ensemble CSVs, the
 member .npz files of the hypergraph models combined with the locked weights of FINAL_DECISION.json, and the reproduced
@@ -165,7 +167,7 @@ def protein_means(c, cnt) -> dict:
     return {k: float(wi @ c[k] / s) if s else np.nan for k in ("precision", "recall", "F1", "MCC")}
 
 
-def score(y, prot, models: dict, boot: int, seed: int):
+def score(y, prot, models: dict, boot: int, seed: int, paired: list | None = None):
     """Point value, bootstrap SD and percentile 95% interval of the six metrics for every model."""
     n = int(prot.max()) + 1
     y = np.asarray(y, float)
@@ -195,6 +197,12 @@ def score(y, prot, models: dict, boot: int, seed: int):
                          "ci_lo": float(np.nanpercentile(r, 2.5)), "ci_hi": float(np.nanpercentile(r, 97.5)),
                          "n_boot": int(np.isfinite(r).sum()), "threshold": t,
                          "n_protein_included": int(cnts[m]["inc"].sum()) if k not in ("AUPRC", "AUROC") else n})
+    if paired is not None:
+        for method in sorted(models.keys() - {"AdaBind"}):
+            delta = np.asarray(reps["AdaBind"]["AUPRC"]) - reps[method]["AUPRC"]
+            lo, hi = np.percentile(delta, [2.5, 97.5])
+            paired.append({"comparator": method, "delta": point["AdaBind"]["AUPRC"] - point[method]["AUPRC"],
+                           "ci_lo": lo, "ci_hi": hi, "sd": float(np.std(delta, ddof=1)), "n_boot": len(delta)})
     return rows
 
 

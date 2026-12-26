@@ -74,6 +74,9 @@ class Predictor:
     # ------------------------------------------------------------------ public API
     def needs(self, task: str) -> tuple[str, ...]:
         """Embeddings a task needs (metal: ESM + ESMIF; nuclear / small: + PROTT5)."""
+        required = self.manifest["profiles"][self.profile][task].get("embeddings")
+        if required is not None:
+            return tuple(required)
         return ("ESM", "ESMIF") if task == "metal" else ("ESM", "ESMIF", "PROTT5")
 
     def predict(self, sequence: str, binding_type: str, pdb: str, embeddings: dict | None = None,
@@ -83,6 +86,8 @@ class Predictor:
         task = str(binding_type).strip().lower()
         if task not in TASKS:
             raise InputError(f"binding_type must be one of {TASKS}")
+        if task not in self.manifest["profiles"][self.profile]:
+            raise InputError(f"{task} is unavailable in profile {self.profile!r}")
         seq = clean_sequence(sequence)
         from ..data.structures import _coords_cached
 
@@ -239,12 +244,14 @@ class Predictor:
     # ------------------------------------------------------------------ models
     def _files(self, member: str):
         info = self.manifest["members"][member]
-        for f, want in sorted(info["sha1_16"].items()):
-            if f.endswith(".pt"):
-                fp = self.root / member / f
-                if _sha16(fp) != want:
-                    raise RuntimeError(f"{fp}: checksum differs from manifest.json (corrupt or wrong file)")
-                yield fp
+        files = {name: digest for name, digest in info["sha1_16"].items() if name.endswith(".pt")}
+        if len(files) != 5:
+            raise ValueError(f"{member}: expected five fold checkpoints, found {len(files)}")
+        for filename, digest in sorted(files.items()):
+            fp = self.root / member / filename
+            if _sha16(fp) != digest:
+                raise RuntimeError(f"{fp}: checksum differs from manifest.json (corrupt or wrong file)")
+            yield fp
 
     def _metal_member(self, member: str):
         from ..models.residue import ResidueMLP
@@ -252,7 +259,8 @@ class Predictor:
         if member not in self._ckpt:
             folds = []
             for fp in self._files(member):  # sha1-verified, so the pickle (numpy scaler) is the shipped one
-                ck = torch.load(fp, map_location="cpu", weights_only=False)
+                tensor_only = self.manifest["members"][member].get("serialization") == "tensor_state"
+                ck = torch.load(fp, map_location="cpu", weights_only=tensor_only)
                 d = int(np.asarray(ck["scaler"]["mean"]).shape[0])
                 m = ResidueMLP(d, 0.2)
                 m.load_state_dict(ck["state_dict"])

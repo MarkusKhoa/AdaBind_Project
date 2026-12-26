@@ -1,51 +1,61 @@
 {
-  "created_utc": "2026-12-26T02:23:03.857083+00:00",
-  "source_commit": "65b5346d9e211799489c392597daaf806750bf00",
-  "source_remote": "https://github.com/MarkusKhoa/AdaBind_Project",
+  "created_utc": "2026-12-26T06:49:34.363822+00:00",
+  "manuscript_reference_commit": "85aeb245538e8f997390831f71d33d30dc5c6f63",
+  "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "zenodo_record": "https://zenodo.org/records/24065041",
-  "zenodo_record_status": "restricted record currently contains no files; complete upload pending",
-  "artifacts": [
-    {
-      "path": "data/AdaBind_data_v1.tar.gz",
-      "bytes": 35077711,
-      "sha256": "648d74e01e54a5a72790ef5a3e5c8421d938c702e9b4cab563912a956f711c61"
+  "zenodo_record_status": "archive verification pending",
+  "manifest_sha256": {
+    "release_artifacts.json": "82dc20c91c7d443a59019710326deee2fe5d2d45db56e029817f380c6eb02bed",
+    "manuscript_profile.json": "146218e3fd323f1b9e58e2e6e8fedf73c335047937d803f133f0d523b44afb5a"
+  },
+  "artifacts": {
+    "manuscript_benchmark": {
+      "filename": "adabind_manuscript_benchmark_v1.zip",
+      "drive_file_id": "1sRi9C2lBuLuPSGfpHKa-QnOBE9xbnMH4",
+      "sha256": "d823b04d9508fa948139216a980d205da1d5cbeca4244cf71324f3d143c3c083",
+      "root": "benchmark"
     },
-    {
-      "path": "assets/figures/figure1_overview.pdf",
-      "bytes": 128372,
-      "sha256": "c91162bdd364d5904900366b526357e25a7b62faffdb61740ab18f294d5b0f44"
+    "metal_checkpoints": {
+      "filename": "adabind_metal_checkpoints_v1.zip",
+      "drive_file_id": "1sT-HiajumFGD-D5rRe9wQDTLE8UznEBR",
+      "sha256": "d19a7f3626c350df125d29fb258defe15e62138bfeb996e25bcf52c614e98f72",
+      "root": "final_model"
     },
-    {
-      "path": "assets/figures/figure1_overview.png",
-      "bytes": 337184,
-      "sha256": "60c59d14157c7e102e70e7c4170c0ef8cbe7bf750898212f8d386d9be5b19ad6"
+    "raw_data": {
+      "filename": "AdaBind_data_v1.tar.gz",
+      "drive_file_id": "12B_NYtVvVPpWgzWe0mwucipjVyj4HDcy",
+      "sha256": "648d74e01e54a5a72790ef5a3e5c8421d938c702e9b4cab563912a956f711c61",
+      "root": "zenodo_adabind_data_v1"
     },
-    {
-      "path": "release_artifacts.json",
-      "bytes": 1953,
-      "sha256": "2ffccbd8b2ac9d3459b991b3cb152f477f5a562594ae370e5cc6840df43effb9"
-    },
-    {
-      "path": "reports/finalize_results/manifest.json",
-      "bytes": 15823,
-      "sha256": "652ea606b01b5daa8727448187dc10d0f921c71044d59f614d12c252ef2b6fa5"
-    },
-    {
-      "path": "reports/dataset_integrity_audit.json",
-      "bytes": 768,
-      "sha256": "4798d455a9e65ff90bd166e0d31b678e077700c17ae0caaea995acde4867721f"
-    },
-    {
-      "path": "reports/exact_duplicate_sensitivity.csv",
-      "bytes": 590,
-      "sha256": "8819506274df4daff470288c15463d7426c6e69407e9e44dd6dbef8330e41cfb"
+    "shared_exact_pdb": {
+      "filename": "shared_exact_pdb_v1.tar.gz",
+      "drive_file_id": "1uM7u_FCQMtN4WHYIuLKz9Y3PDe40vWpK",
+      "sha256": "3d6a438df1aa61c7f4d377db859037dbc51568b13cd5ca1870e72d38065fc7d9",
+      "root": "shared_exact_pdb_v1",
+      "contains": [
+        "DevSet1010",
+        "TestSet300",
+        "TestSetNew46"
+      ]
     }
-  ],
+  },
   "reproduction_status": {
-    "synthetic_tests": "34 passed in Conda environment AdaBind",
-    "dataset_integrity": "exact duplicate sequence detected across TestSet300 and TestSetNew46",
-    "full_retraining": "not included in this release manifest",
-    "checkpoint_archive": "not present in the repository and must be attached to the Zenodo release",
-    "zenodo_upload": "record 24065041 is reserved and currently contains no files; complete upload is pending"
+    "manuscript": "frozen predictions and official benchmark labels",
+    "checkpoint_inference": [
+      "metal"
+    ],
+    "training": "full training reproduction pending"
+  },
+  "manuscript_release_commit": "3adcf9be842fd443481df0ae916a72259d707617",
+  "manuscript_outputs": {
+    "AdaBind_manuscript_jcheminf.pdf": "c91e1d827974b9ef760f681b8a034d8810a7dd670c5557b48b3e80900982790c",
+    "AdaBind_supplementary_jcheminf.pdf": "3e0f13f011fd5eaaa9ef1f342e5bc09dcd24600eff1ad3955f01474320e5130f"
+  },
+  "verified_environment": {
+    "python": "3.11.18",
+    "torch": "2.5.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1"
   }
 }

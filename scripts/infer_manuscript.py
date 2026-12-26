@@ -1,0 +1,49 @@
+#!/usr/bin/env python
+"""Run the verified AdaBind manuscript checkpoint example."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from pbind import Predictor
+
+from check_release import checkpoint_inputs
+from reproduce_manuscript import load_profile
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", type=Path, required=True, help="extracted final_model directory")
+    parser.add_argument("--task", default="metal")
+    args = parser.parse_args()
+    profile = load_profile()
+    if not profile["profiles"].get(args.task, {}).get("checkpoint_inference"):
+        parser.error(f"No verified checkpoint for {args.task!r}. Reproduce it from frozen predictions.")
+    checkpoint_inputs(args.base, profile)
+    assets = args.base / "example"
+    sample = json.loads((assets / "input.json").read_text(encoding="utf-8"))
+    with np.load(assets / "embeddings.npz", allow_pickle=False) as saved:
+        predictor = Predictor(args.base, profile="manuscript", device="cpu")
+        predictions = predictor.predict(sample["sequence"], args.task, assets / "structure.pdb",
+                                        embeddings=dict(saved), return_pdb=False)
+    reference = np.load(assets / "reference.npy", allow_pickle=False)
+    pipeline = np.load(assets / "pipeline_reference.npy", allow_pickle=False)
+    scores = np.asarray(predictions["probability"])
+    threshold = predictions["threshold"]
+    pipeline_error = np.max(np.abs(pipeline - scores))
+    benchmark_error = np.max(np.abs(reference - scores))
+    if pipeline_error > 1e-4 or benchmark_error > 1e-3 or not np.array_equal(
+        scores >= threshold, reference >= threshold
+    ):
+        parser.exit(1, f"{sample['prot_id']}: pipeline error {pipeline_error:.6g}, "
+                       f"frozen benchmark error {benchmark_error:.6g} or threshold calls differ\n")
+    print(f"{sample['prot_id']}: {len(reference)} residues, pipeline error {pipeline_error:.2g}, "
+          f"frozen benchmark error {benchmark_error:.2g}, identical threshold calls")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

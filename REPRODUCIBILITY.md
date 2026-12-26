@@ -1,54 +1,66 @@
 # Reproducibility
 
-AdaBind separates the public source package from large release artifacts. The GitHub repository contains the model code,
-release checks, synthetic tests and the manuscript overview figure. Data, checkpoints, feature stores, caches, baseline
-predictions and foundation-model files are distributed through the organized [Drive release folder](https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW).
+[`manuscript_profile.json`](manuscript_profile.json) records the frozen prediction profiles, thresholds, file hashes,
+and reference values in the manuscript. [`release_artifacts.json`](release_artifacts.json) maps the extraction tiers
+to archive names, Drive identifiers and SHA-256 checksums.
 
-## Release checks
+| Tier | Inputs | Verified operation |
+| --- | --- | --- |
+| Manuscript | [Benchmark ZIP](https://drive.google.com/file/d/1sRi9C2lBuLuPSGfpHKa-QnOBE9xbnMH4/view) | Re-score frozen metal, small-molecule, DNA and RNA predictions on the benchmark. The ZIP includes the labels, folds and comparators. |
+| Inference | [Metal checkpoints ZIP](https://drive.google.com/file/d/1sT-HiajumFGD-D5rRe9wQDTLE8UznEBR/view) | Run the five metal checkpoints on an ESMFold structure and archived embeddings on CPU. |
+| Raw | [Benchmark input archive](https://drive.google.com/file/d/12B_NYtVvVPpWgzWe0mwucipjVyj4HDcy/view) | Inspect benchmark labels, official folds and ESMFold structures. |
+| Training | Raw inputs and normalized structures, task caches, feature stores and model weights | Training requires the matching implementation and configurations for each historical run. The current release verifies the raw inputs and provides the links below. |
 
-Run these commands inside the `AdaBind` Conda environment:
+## Manuscript outputs
 
-```bash
-python scripts/audit_language.py --root .
-python scripts/audit_dataset_integrity.py --root data/zenodo_adabind_data_v1
-python scripts/check_setup.py --base data/zenodo_adabind_data_v1
-python scripts/check_release.py --base data/zenodo_adabind_data_v1
-python -m pytest -q tests/
-```
+Follow the [README](README.md) to install and run the evaluator. A full run draws 10,000 protein bootstrap samples
+with seed 2026 and produces `benchmark_metrics.csv`, `paired_auprc.csv`, `curves.csv`, `per_protein.csv` and
+`sensitivity_metrics.csv`. The figures are generated from the same scores. `--boot 20 --no-figures` runs a quick
+check of point estimates and input integrity. Pooled AUPRC and AUROC are computed across residues. Thresholded
+metrics average proteins with at least one labelled or predicted positive residue. DNA and RNA use the archived
+label-specific scores. The merged-label model provides the development comparison.
 
-`check_release.py` reports three tiers. Raw recomputation uses labels, official folds and ESMFold structures. Final
-inference additionally needs frozen checkpoints and the feature store. Manuscript-level tables additionally need the
-baseline prediction artifacts.
+One exact sequence appears in both test tables. Pooled results retain the published split membership. The raw archive
+includes the official fold metadata and the four development entries excluded by the model runs because a matching
+structure was unavailable.
 
-## Locked evaluation
+## Checkpoint inference
 
-All model and threshold choices are made on DevSet1010 out-of-fold predictions. TestSet300 and TestSetNew46 are scored
-only after these choices are fixed. Reported AUPRC is pooled over residues. Macro per-protein localisation results use
-the same frozen prediction files and are reported separately.
-
-## Inputs
-
-- `data/zenodo_adabind_data_v1` contains labels, official folds and benchmark structures.
-- `final_model/` contains frozen task checkpoints and the profile manifest.
-- `feature_store/` contains precomputed blocks or can be rebuilt from raw inputs.
-- `model_weights/` contains optional ESM-2, ESM-IF1, ProtT5 and ESMFold weights for new-protein inference.
-- `baseline_reproduction_master_v6/` contains frozen comparator predictions used for benchmark tables.
-
-The release manifest records the available artifact checksums. Foundation-model downloads must use the model identifiers
-and tokenizer settings recorded by the release that produced the checkpoints.
-
-## Artifact preparation
-
-The Drive release has canonical extracted folders and archive copies. Use `scripts/prepare_release.py` for the archive
-tiers and run it with `--check-only` after linking the larger feature-store, cache and foundation-model folders from the
-Drive source workspace. The archive-to-Drive mapping is maintained in [`release_artifacts.json`](release_artifacts.json).
+Download the metal ZIP to `downloads/` before running these commands in the same Conda environment.
 
 ```bash
-python scripts/prepare_release.py --tier raw --source /path/to/downloads --destination /path/to/release
-python scripts/prepare_release.py --tier inference --source /path/to/downloads --destination /path/to/release
-python scripts/prepare_release.py --tier training --source /path/to/downloads --destination /path/to/release --check-only
+python scripts/prepare_release.py --tier inference --source downloads --destination data/release
+python scripts/check_release.py --strict --tier inference --base data/release
+python scripts/infer_manuscript.py --base data/release/final_model
 ```
 
-The training tier requires the labels, official folds, benchmark structures, feature store, task-specific caches,
-candidate banks, foundation-model files and frozen baseline predictions. The helper verifies the archive members and
-SHA-256 values before extraction.
+The installation example compares the output with the archived metal predictor output and the frozen benchmark
+scores for one protein. The maximum absolute tolerances are 0.0001 and 0.001 respectively, with identical
+threshold calls for the benchmark comparison. Small molecule, DNA, RNA and merged-label results use the
+frozen-prediction workflow described above.
+
+## Raw data and training inputs
+
+The [Drive release](https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW) contains archives
+and extracted directories. The training archive tier stages the raw data and exact-chain structures. Feature stores,
+task caches and foundation models are linked from the archive manifest. `check_release.py --strict --tier raw`
+validates the extracted labels, folds and structure files. `--tier training` checks prerequisites and will report
+an incomplete tier until the full training recipe and inputs are available. The manuscript evaluator only reads
+frozen scores and never starts training.
+
+The manuscript cites [Zenodo record 24065041](https://zenodo.org/records/24065041) for archival deposition. The
+download links above and the versioned checksums identify the artifacts used by this GitHub workflow.
+
+## Structure-supported contact examples
+
+The supplementary source files contain the mapped experimental contacts in
+\`figures/data/dual_binding_cases/verified_contacts.csv\`. Re-score them with the same frozen predictions:
+
+\`\`\`bash
+python scripts/reproduce_cases.py --base data/release/benchmark --contacts /path/to/verified_contacts.csv \
+  --out results/manuscript/cases
+\`\`\`
+
+The output includes whole-protein AUPRC, contact ranks and recovery at the matched top-\(N\) inspection budgets.
+The adjacent supplementary plotting scripts render the contact matrices and the PLA2G10 structure comparison
+from those scores and the archived experimental coordinates.

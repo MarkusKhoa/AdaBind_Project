@@ -1,34 +1,35 @@
 {
-  "version": 1,
+  "version": 2,
   "drive_root": "https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW",
   "artifacts": {
-    "inference_bundle": {
-      "filename": "adabind_20261105.zip",
-      "drive_file_id": "1n_DwcxQjJPO4IzW8cI1BRVnAvVeriLvd",
-      "sha256": "929af99b55217b3e44bb32db1a00913ffe44e48273799d40562a2f1c0de47afe",
-      "root": null,
-      "contains": ["final_model", "golden_set", "decisions", "pbind", "scripts"]
+    "manuscript_benchmark": {
+      "filename": "adabind_manuscript_benchmark_v1.zip",
+      "drive_file_id": "1sRi9C2lBuLuPSGfpHKa-QnOBE9xbnMH4",
+      "sha256": "d823b04d9508fa948139216a980d205da1d5cbeca4244cf71324f3d143c3c083",
+      "root": "benchmark"
     },
-    "final_model": {
-      "filename": "final_model.zip",
-      "drive_file_id": "1XP6_nPBjJpVLMS03wtB_OwUqNz_Dl8vU",
-      "sha256": "3947d4fd292d2d71561d3cc9d2853a97674a8aad7b146758b8d8bdaff3fd9a2e",
-      "root": "final_model",
-      "contains": ["manifest.json", "metal", "nuclear", "small"]
+    "metal_checkpoints": {
+      "filename": "adabind_metal_checkpoints_v1.zip",
+      "drive_file_id": "1sT-HiajumFGD-D5rRe9wQDTLE8UznEBR",
+      "sha256": "d19a7f3626c350df125d29fb258defe15e62138bfeb996e25bcf52c614e98f72",
+      "root": "final_model"
     },
-    "baselines": {
-      "filename": "baselines_2124_20261106.zip",
-      "drive_file_id": "1TRmzFbhuHGC8yHLTr4yApWd5Gho3JlXV",
-      "sha256": "ade99f1805d454c6b9e569ccae1e3ee1b634c69cc019a63ec8b675c7c0a9fa5d",
-      "root": "baselines_2124",
-      "contains": ["bindEmbed21DL", "bindNode24", "frozen_predictions", "results_frozen", "repro"]
+    "raw_data": {
+      "filename": "AdaBind_data_v1.tar.gz",
+      "drive_file_id": "12B_NYtVvVPpWgzWe0mwucipjVyj4HDcy",
+      "sha256": "648d74e01e54a5a72790ef5a3e5c8421d938c702e9b4cab563912a956f711c61",
+      "root": "zenodo_adabind_data_v1"
     },
     "shared_exact_pdb": {
       "filename": "shared_exact_pdb_v1.tar.gz",
       "drive_file_id": "1uM7u_FCQMtN4WHYIuLKz9Y3PDe40vWpK",
       "sha256": "3d6a438df1aa61c7f4d377db859037dbc51568b13cd5ca1870e72d38065fc7d9",
       "root": "shared_exact_pdb_v1",
-      "contains": ["DevSet1010", "TestSet300", "TestSetNew46"]
+      "contains": [
+        "DevSet1010",
+        "TestSet300",
+        "TestSetNew46"
+      ]
     }
   },
   "source_folders": {
@@ -37,8 +38,18 @@
     "foundation_models": "https://drive.google.com/drive/folders/1SxNnPyOzL_9qrpTVEqLpjwg0CHiwqVJW"
   },
   "tiers": {
-    "raw": ["shared_exact_pdb"],
-    "inference": ["inference_bundle", "final_model", "shared_exact_pdb"],
-    "training": ["inference_bundle", "final_model", "baselines", "shared_exact_pdb"]
+    "raw": [
+      "raw_data"
+    ],
+    "manuscript": [
+      "manuscript_benchmark"
+    ],
+    "inference": [
+      "metal_checkpoints"
+    ],
+    "training": [
+      "raw_data",
+      "shared_exact_pdb"
+    ]
   }
 }

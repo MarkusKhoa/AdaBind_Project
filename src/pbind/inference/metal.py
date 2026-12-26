@@ -163,7 +163,7 @@ def original_run_ensemble(ws: Workspace, rctx, lock: dict, split: str) -> np.nda
 # ------------------------------------------------------------------ main entry
 def run_metal_inference(ws: Workspace, split: str = "TestSet300", force_retrain: bool = False,
                         force_predict: bool = False, out_dir: str | Path | None = None,
-                        run_version: str | None = None) -> dict:
+                        run_version: str | None = None, *, require_checkpoints: bool = False) -> dict:
     """Ensemble inference of the locked metal model on an external split; writes residue/protein/metric tables.
     Default weights = ``final_model/metal/mlp`` (the original final model, saved by the Colab T4 rerun); a fold
     that is missing there is trained once. ``run_version`` selects another set of fold weights
@@ -186,6 +186,11 @@ def run_metal_inference(ws: Workspace, split: str = "TestSet300", force_retrain:
         lock["run_version"] = run_version
     rctx = run_context(ws, lock)
     core, kind, rep, blocks = ws.gear.core, lock["locked_model"], lock["locked_representation"], lock["locked_blocks"]
+    if require_checkpoints:
+        fold_paths = [Path(core.job_model_path(rctx.paths, kind, rep, fold)) for fold in range(5)]
+        missing = [path for path in fold_paths if not path.is_file()]
+        if missing:
+            raise FileNotFoundError("Missing metal fold checkpoints:\n" + "\n".join(map(str, missing)))
     store = rctx.stores[STORE_KEY[split]]
     ids = list(store)
     n = sum(len(store[p]["y"]) for p in ids)
