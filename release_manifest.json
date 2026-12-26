@@ -1,6 +1,6 @@
 {
-  "created_utc": "2026-12-25T21:58:03.691269+00:00",
-  "source_commit": "bdd8a19a414abb8201443ae7d26881a7c07eace7",
+  "created_utc": "2026-12-26T02:23:03.857083+00:00",
+  "source_commit": "65b5346d9e211799489c392597daaf806750bf00",
   "source_remote": "https://github.com/MarkusKhoa/AdaBind_Project",
   "zenodo_record": "https://zenodo.org/records/24065041",
   "zenodo_record_status": "restricted record currently contains no files; complete upload pending",
@@ -19,6 +19,11 @@
       "path": "assets/figures/figure1_overview.png",
       "bytes": 337184,
       "sha256": "60c59d14157c7e102e70e7c4170c0ef8cbe7bf750898212f8d386d9be5b19ad6"
+    },
+    {
+      "path": "release_artifacts.json",
+      "bytes": 1953,
+      "sha256": "2ffccbd8b2ac9d3459b991b3cb152f477f5a562594ae370e5cc6840df43effb9"
     },
     {
       "path": "reports/finalize_results/manifest.json",
