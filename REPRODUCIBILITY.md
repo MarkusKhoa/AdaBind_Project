@@ -36,3 +36,19 @@ the same frozen prediction files and are reported separately.
 
 The release manifest records the available artifact checksums. Foundation-model downloads must use the model identifiers
 and tokenizer settings recorded by the release that produced the checkpoints.
+
+## Artifact preparation
+
+The Drive release has canonical extracted folders and archive copies. Use `scripts/prepare_release.py` for the archive
+tiers and run it with `--check-only` after linking the larger feature-store, cache and foundation-model folders from the
+Drive source workspace. The archive-to-Drive mapping is maintained in [`release_artifacts.json`](release_artifacts.json).
+
+```bash
+python scripts/prepare_release.py --tier raw --source /path/to/downloads --destination /path/to/release
+python scripts/prepare_release.py --tier inference --source /path/to/downloads --destination /path/to/release
+python scripts/prepare_release.py --tier training --source /path/to/downloads --destination /path/to/release --check-only
+```
+
+The training tier requires the labels, official folds, benchmark structures, feature store, task-specific caches,
+candidate banks, foundation-model files and frozen baseline predictions. The helper verifies the archive members and
+SHA-256 values before extraction.

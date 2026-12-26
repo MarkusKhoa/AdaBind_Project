@@ -46,6 +46,12 @@ The organized reproduction artifacts are available in the [AdaBind Drive release
 
 The release contains the raw benchmark inputs, frozen checkpoints, feature artifacts, baseline prediction files and
 foundation-model sources. Large files are kept outside GitHub and are identified by checksums in the release manifest.
+The stable archive map and Drive file identifiers are recorded in [`release_artifacts.json`](release_artifacts.json).
+
+The Drive release uses a canonical extracted layout together with archive copies. Reviewers can download the archive
+for the tier they need, verify its SHA-256 checksum, and extract it into a staging directory. The training tier also
+requires the linked feature-store, cache and foundation-model folders because those sources are larger than the public
+archive copies.
 
 Set the data root explicitly when it is outside the repository:
 
@@ -54,6 +60,15 @@ export PBIND_BASE=/path/to/zenodo_adabind_data_v1
 python scripts/check_setup.py --base "$PBIND_BASE"
 python scripts/check_release.py --base "$PBIND_BASE"
 ```
+
+Use the release helper to inspect or prepare a local tier:
+
+```bash
+python scripts/prepare_release.py --tier inference --source /path/to/downloads --destination /path/to/release
+python scripts/prepare_release.py --tier training --source /path/to/downloads --destination /path/to/release --check-only
+```
+
+The helper validates archive hashes and expected extraction roots. It does not alter Git-tracked files.
 
 ## Reproducing reported results
 

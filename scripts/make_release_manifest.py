@@ -31,6 +31,7 @@ def main() -> int:
         root / "data/AdaBind_data_v1.tar.gz",
         root / "assets/figures/figure1_overview.pdf",
         root / "assets/figures/figure1_overview.png",
+        root / "release_artifacts.json",
         root / "reports/finalize_results/manifest.json",
         root / "reports/dataset_integrity_audit.json",
         root / "reports/exact_duplicate_sensitivity.csv",
