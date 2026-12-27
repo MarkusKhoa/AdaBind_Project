@@ -111,6 +111,8 @@
       "repository": "Google Drive",
       "sha256": "89916cc7263654572faf3bbff52f57da4a5651f7e28f0d7216f1a6c1fc8c1cb8",
       "root": "training_bundle",
+      "drive_file_id": "18nbG50IZ9jvzqFt2MsO2YD0sQ_FcCb-P",
+      "download_url": "https://drive.google.com/file/d/18nbG50IZ9jvzqFt2MsO2YD0sQ_FcCb-P/view",
       "parts": [
         {
           "filename": "adabind_training_inputs.tar.gz.part-00",
@@ -189,6 +191,8 @@
       "repository": "Google Drive",
       "sha256": "42d1e72e7646d179f1641888ba78dd548e2e6b3dc37d0dd8802029e9d458d111",
       "root": "trained_models",
+      "drive_file_id": "1FtYlbADYfAAX9__LFCuzhr_DodowFc5F",
+      "download_url": "https://drive.google.com/file/d/1FtYlbADYfAAX9__LFCuzhr_DodowFc5F/view",
       "parts": [
         {
           "filename": "adabind_trained_models.tar.gz.part-00",

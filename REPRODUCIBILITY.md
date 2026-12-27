@@ -15,7 +15,11 @@ python scripts/reproduce_cases.py --base data/release/benchmark \
 
 ## Training
 
-Download `adabind_benchmark_data.tar.gz` from Zenodo, and `adabind_exact_structures.tar.gz` and all 14 `adabind_training_inputs.tar.gz.part-*` files from [Google Drive](https://drive.google.com/drive/folders/1-fjPhoWX-IyOwHzpxwcEibBbjTyL29Gr). Keep the part filenames. The preparation command assembles the training archive and verifies both the parts and the assembled archive.
+Save these three archives in `downloads/`.
+
+- `adabind_benchmark_data.tar.gz` from Zenodo supplies labels and official folds.
+- Exact-sequence chain structures. [`adabind_exact_structures.tar.gz`](https://drive.google.com/file/d/17tjCMXt-NCGZFf8LhQwAkEV_4F2QBszE/view)
+- Precomputed features and candidate memberships (1.23 GiB). [`adabind_training_inputs.tar.gz`](https://drive.google.com/file/d/18nbG50IZ9jvzqFt2MsO2YD0sQ_FcCb-P/view)
 
 ```bash
 python scripts/prepare_release.py --tier training --source downloads --destination data/release
@@ -35,7 +39,7 @@ python scripts/reproduce_training.py --base data/release --work data/release/tra
 
 ## Checkpoint replay
 
-Download both `adabind_trained_models.tar.gz.part-*` files from [Google Drive](https://drive.google.com/drive/folders/1-fjPhoWX-IyOwHzpxwcEibBbjTyL29Gr). The archive contains the 45 trained fold checkpoints for the four ligand classes and the merged nucleic-acid control. With the training inputs and benchmark predictions already extracted, run:
+Save the trained fold checkpoint archive (113 MiB) in `downloads/`. It contains 45 checkpoints across the four ligand classes and the merged nucleic-acid control. Extract the training inputs and benchmark predictions before running checkpoint replay. [`adabind_trained_models.tar.gz`](https://drive.google.com/file/d/1FtYlbADYfAAX9__LFCuzhr_DodowFc5F/view)
 
 ```bash
 python scripts/prepare_release.py --tier trained-models --source downloads --destination data/release

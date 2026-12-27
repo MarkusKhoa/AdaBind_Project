@@ -21,7 +21,7 @@ mkdir -p downloads
 | Source | Contents |
 | --- | --- |
 | Zenodo benchmark dataset | Labels, official folds, ESMFold structures, and AdaBind and comparator residue scores |
-| [Google Drive model resources](https://drive.google.com/drive/folders/1-fjPhoWX-IyOwHzpxwcEibBbjTyL29Gr) | Trained checkpoints, an inference example, exact-chain structures, precomputed features, candidate caches and foundation-model weights |
+| [Google Drive model resources](https://drive.google.com/drive/folders/1-fjPhoWX-IyOwHzpxwcEibBbjTyL29Gr) | Inference example, trained checkpoints, training inputs, exact-chain structures and foundation-model weights |
 
 Save the archives for your workflow in `downloads/`. The preparation command verifies SHA-256 checksums from [the artifact manifest](release_artifacts.json) before extraction.
 
@@ -45,7 +45,7 @@ python scripts/run_inference.py --base data/release/checkpoints
 
 ## Training
 
-See [Reproducibility](REPRODUCIBILITY.md) for the training commands, input validation and evaluation protocol. The training workflow fits the four ligand-specific predictors on the official development folds and writes new checkpoints to a local output directory.
+Use `adabind_training_inputs.tar.gz` for training. For checkpoint replay, also download `adabind_trained_models.tar.gz`. See [Reproducibility](REPRODUCIBILITY.md#training) for the full download list and commands.
 
 ## Citation
 
