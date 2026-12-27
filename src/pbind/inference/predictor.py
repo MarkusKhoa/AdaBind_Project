@@ -8,7 +8,7 @@ Every step reproduces the training pipeline:
   * structure  the ESMFold PDB as given (standard blocks: ATOM/CHEM/MULTI2/ACCESS) and its exact-sequence chain-A copy
                (NA_* / SM_* blocks, patch / pocket banks), exactly like the training caches;
   * embeddings ESM-2 (fp32 forward, stored fp16), ProtT5 (fp16 on GPU / fp32 on CPU, stored fp16), ESM-IF (512-d,
-               computed by the caller in its own environment, see REPRODUCIBILITY.md, or in-process when
+               computed by the caller with scripts/esmif_embed.py, or in-process when
                ``fair-esm`` is importable); ESM-IF enters the metal MLP as float32 and the hypergraphs fp16-rounded;
   * models     final_model/manifest.json: profile terms, weights, thresholds; every checkpoint is sha1-checked
                against the manifest before it is loaded.
@@ -196,7 +196,7 @@ class Predictor:
         return h[0, :len(seq)].float().cpu().numpy().astype(np.float16)
 
     def esmif(self, chain_pdb: Path, seq: str) -> np.ndarray:
-        """In-process ESM-IF, which needs the fair-esm environment described in REPRODUCIBILITY.md."""
+        """In-process ESM-IF using the fair-esm environment described in scripts/esmif_embed.py."""
         try:
             import esm
             import esm.inverse_folding

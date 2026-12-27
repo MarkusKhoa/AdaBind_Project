@@ -1,5 +1,7 @@
 {
   "version": 2,
+  "zenodo_record": "https://zenodo.org/records/25557921",
+  "zenodo_record_status": "verified",
   "drive_root": "https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW",
   "artifacts": {
     "manuscript_benchmark": {

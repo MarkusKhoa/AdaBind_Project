@@ -10,7 +10,7 @@ NOTE — there are two different ESM-IF caches in this project, and they are not
 
 Fed to the trained models as float32 after the float16 round-trip (``inference/final.py`` "dtype_notes").
 
-Computing it needs the fair-esm environment described in ``REPRODUCIBILITY.md`` (python 3.10,
+Computing it needs the fair-esm environment described in ``scripts/esmif_embed.py`` (python 3.10,
 torch 2.4.1, fair-esm 2.0.0, biotite 0.41.2, torch-scatter, torch-geometric), which is deliberately NOT a
 dependency of this package. In the normal environment the block is imported from the cache above; if it is
 missing, build it in the ESM-IF environment with ``scripts/esmif_embed.py`` and drop the .npy files in.
@@ -54,7 +54,7 @@ def load_esmif(device=None):
         from esm.inverse_folding.util import CoordBatchConverter
     except Exception as e:
         raise RuntimeError(
-            "ESM-IF needs the fair-esm environment described in REPRODUCIBILITY.md, which this package "
+            "ESM-IF needs the fair-esm environment described in scripts/esmif_embed.py, which this package "
             "does not depend on. Either copy the cache to <BASE>/cache/" + LEGACY_SUBDIR +
             "/<split>/esm_if/<prot_id>.npy, or build it there with scripts/esmif_embed.py."
         ) from e

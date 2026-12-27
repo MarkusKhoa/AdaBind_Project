@@ -46,6 +46,7 @@ src/pbind/data/*/
 *.pkl
 *.parquet
 *.csv
+!/assets/cases/verified_contacts.csv
 *.tsv
 *.pdb
 *.fasta

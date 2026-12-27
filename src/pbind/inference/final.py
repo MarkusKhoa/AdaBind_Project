@@ -190,7 +190,7 @@ def write_manifest(paths: Paths) -> dict:
                    "checkpoints; terms in the listed order; binary call: p >= threshold",
         "foundation_models": {"final": ["ESMFold v1", "ESM-2 650M", "ESM-IF1", "ProtT5-XL half (nuclear, small)"],
                               "lite": ["ESMFold v1", "ESM-2 650M"],
-                              "how_to": "REPRODUCIBILITY.md (release settings and artifact checksums)"},
+                              "how_to": "README.md (reproduction steps) and release_artifacts.json (checksums)"},
         "dtype_notes": {"ESM": "stored float16, fed as float32",
                         "PROTT5": "stored float16, fed as float32",
                         "ESMIF (metal)": "float32 as produced by ESM-IF",

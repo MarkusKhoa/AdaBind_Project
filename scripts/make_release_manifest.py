@@ -22,8 +22,8 @@ def main() -> int:
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "manuscript_reference_commit": profile["manuscript_commit"],
         "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
-        "zenodo_record": "https://zenodo.org/records/24065041",
-        "zenodo_record_status": "archive verification pending",
+        "zenodo_record": distribution["zenodo_record"],
+        "zenodo_record_status": distribution["zenodo_record_status"],
         "manifest_sha256": {name: sha256(root / name) for name in ("release_artifacts.json", "manuscript_profile.json")},
         "artifacts": distribution["artifacts"],
         "reproduction_status": {

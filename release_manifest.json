@@ -2,10 +2,10 @@
   "created_utc": "2026-12-26T06:49:34.363822+00:00",
   "manuscript_reference_commit": "85aeb245538e8f997390831f71d33d30dc5c6f63",
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
-  "zenodo_record": "https://zenodo.org/records/24065041",
-  "zenodo_record_status": "archive verification pending",
+  "zenodo_record": "https://zenodo.org/records/25557921",
+  "zenodo_record_status": "verified",
   "manifest_sha256": {
-    "release_artifacts.json": "82dc20c91c7d443a59019710326deee2fe5d2d45db56e029817f380c6eb02bed",
+    "release_artifacts.json": "dc72e458cc7d1f108a0819261a6a74a87459ac8a079c0da9c8110d896516c83c",
     "manuscript_profile.json": "146218e3fd323f1b9e58e2e6e8fedf73c335047937d803f133f0d523b44afb5a"
   },
   "artifacts": {
