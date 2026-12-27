@@ -1,12 +1,12 @@
 {
-  "created_utc": "2026-12-27T03:35:10.559258+00:00",
-  "manuscript_reference_commit": "fbebbf95ad59f5e68849e7c681b122cbae5696fd",
+  "created_utc": "2026-12-27T05:21:23.852479+00:00",
+  "manuscript_reference_commit": "e70852e1e2dcdad78e38f12e4429fbb2455e6b4a",
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "zenodo_record": "https://zenodo.org/records/25557921",
   "zenodo_record_status": "verified",
   "manifest_sha256": {
-    "release_artifacts.json": "d2701ce47dbabe9463d23d5f69455d059b9ca9d3cf1587e3b012f0955ce289fb",
-    "manuscript_profile.json": "c5cc0de02741f6c965d8ed6272fb7e4894c156ba7d634922a87a5a1bdb5fc4fe"
+    "release_artifacts.json": "8d3bb88208f3b866d5ea32554795b8b4dff73aff166bdcbf5a0f7c16eb2cc153",
+    "manuscript_profile.json": "164fbd4dca00c980e9dc7a0d3bf4303d7460d4f903e3932dd676df2c02762fff"
   },
   "artifacts": {
     "manuscript_benchmark": {
@@ -39,6 +39,83 @@
         "TestSet300",
         "TestSetNew46"
       ]
+    },
+    "training_inputs": {
+      "filename": "adabind_training_inputs_v1.tar.gz",
+      "sha256": "89916cc7263654572faf3bbff52f57da4a5651f7e28f0d7216f1a6c1fc8c1cb8",
+      "root": "training_bundle",
+      "parts": [
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-00",
+          "drive_file_id": "1jUyJPteNb_JQEs6AcsitaBM4O-gJjkWj",
+          "sha256": "af29600a88a2ef76c2a6beb85d6e9c20ba93217dd93163880fc27d2523410648"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-01",
+          "drive_file_id": "19bNI6V0RrlesOzdLec_YfICxkoRJe5X8",
+          "sha256": "780e0b7e7c67022cfa8198c65d1c7a9196919767bc1aacd166ef9f5c5b7ebf1c"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-02",
+          "drive_file_id": "1_6jLBjDYE-g-EAVsYNnX0FognEWkO-DA",
+          "sha256": "88449a3d32db81cf9ea4c8f79428ec95737a55e68f61ec0fc36ef974e786ae35"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-03",
+          "drive_file_id": "15cFgML765MUnGOteGiww2MDYj-IqpSkm",
+          "sha256": "23d5e11ac83d39079b4f07b6ecd4baffd4f68f72a5312b8d8267e0b493f18870"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-04",
+          "drive_file_id": "1AHqqAR5ZanhNufpfgA3i016nCYUVhZNW",
+          "sha256": "e259916d55b9b517138ef505f8f5a4f4aaf8a2f699fc25076f789e4fbc19c2b8"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-05",
+          "drive_file_id": "1uX1GOWsBb7EzMuBlh-RdyOXFOtLlXej1",
+          "sha256": "091913138b8715c96aece6b2b2dc882de7639833705f74e98299c8aa00165c83"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-06",
+          "drive_file_id": "1RzPjQJnS2kdPq17AVGPwQQGUOxVGu_Q8",
+          "sha256": "143a659d5caf1c89fb00703b8a95c7f0fbbcb59cb652910d3c0abedac5e7e706"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-07",
+          "drive_file_id": "1hXTOpEop-r4pdZwtMwuhgSsbdmnwWacM",
+          "sha256": "14fbb6ad627ee66eb2279068f39b294bd865c732f9eab802a257a50dcd172d77"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-08",
+          "drive_file_id": "1RUEytD2d1WMXetMGuSbWozxbL45b3vP6",
+          "sha256": "fd440998475a22d4a8cbb2f28ffef7c3885f92851970c5d5e03ca908a64f090e"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-09",
+          "drive_file_id": "1strMcCv85mnwxl5dL_wfsGCqH38-rhFy",
+          "sha256": "0bc848e6604f048f25c6dd3cc462099189b22b0979cc05845523e9dac57a46da"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-10",
+          "drive_file_id": "11O_7PQJa8Ob-jD4n-ig7rVbkpEKH-QpA",
+          "sha256": "68f890f451e3327397dd574e587446ada687bebc59de5ed70135daa2d79f4323"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-11",
+          "drive_file_id": "1CH_gDKAq0kqX6McYPJeSKUx9fYU2LiQm",
+          "sha256": "04eca5891181514d4466a613fd56b4eaa7f702c6188512fcf8b562d489886c73"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-12",
+          "drive_file_id": "15EOersJXk18LojVEf7robBP92qqQcRjs",
+          "sha256": "18191e9128d21cbed528ab0e694f8eb8cafb54572dca029a46527559eb898464"
+        },
+        {
+          "filename": "adabind_training_inputs_v1.tar.gz.part-13",
+          "drive_file_id": "1u4pfaYANIA93CUt7W4hatbLPQV-lVxws",
+          "sha256": "528e40b3fc6e8a51a3a9d82ab927a7ca646ef20c197649b4de6fc82a010b323b"
+        }
+      ]
     }
   },
   "reproduction_status": {
@@ -46,12 +123,12 @@
     "checkpoint_inference": [
       "metal"
     ],
-    "training": "full training reproduction pending"
+    "training": "versioned training inputs available; first-fold retraining smoke-tested; 45 original checkpoints replayed"
   },
-  "manuscript_release_commit": "fbebbf95ad59f5e68849e7c681b122cbae5696fd",
+  "manuscript_release_commit": "e70852e1e2dcdad78e38f12e4429fbb2455e6b4a",
   "manuscript_outputs": {
-    "AdaBind_manuscript_jcheminf.pdf": "ee7c8078c9c4d0c77462608f356898e0ea6ba6a59a05a7cad48394675eb9bd94",
-    "AdaBind_supplementary_jcheminf.pdf": "1add9e4a4e4d0028b14e68199b76e566450a49e03162570c6295b4361dd9b170"
+    "AdaBind_manuscript_jcheminf.pdf": "4b558548a49a4102f90c486601e4cf16ac168ce5c965567860d3e8d252e302e5",
+    "AdaBind_supplementary_jcheminf.pdf": "f9b3e1b503f991ee8d58fdbaf99db71fc29fc004baf2443fd19b743c3a526bb4"
   },
   "verified_environment": {
     "python": "3.11.18",
@@ -59,5 +136,33 @@
     "numpy": "2.4.6",
     "pandas": "2.3.3",
     "scikit-learn": "1.9.1"
+  },
+  "training_verification": {
+    "training_code_commit": "1898dbbc18a9ba71983564fd7914ea2d19b3fdb7",
+    "benchmark_tag": "benchmark-v3",
+    "manuscript_source_commit": "e70852e1e2dcdad78e38f12e4429fbb2455e6b4a",
+    "training_input_archive_sha256": "89916cc7263654572faf3bbff52f57da4a5651f7e28f0d7216f1a6c1fc8c1cb8",
+    "checkpoint_replay": {
+      "fold_seed_count": 45,
+      "device": "CPU",
+      "development_cutoffs_match": true,
+      "test_point_estimates_match_at_decimals": 3,
+      "summary_sha256": "ecf58205e35a2768ec06e7f1b23ee2f08264274ab0aa7961e47f50585b80a6e0"
+    },
+    "fresh_training_smoke": {
+      "fold": 1,
+      "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "validation_auprc": {
+        "dna/seed2026/fold1": 0.31441538534990343,
+        "dna/seed3026/fold1": 0.2939710168721055,
+        "dna/seed4026/fold1": 0.2919914167578917,
+        "metal/seed42/fold1": 0.4697247371979023,
+        "rna/seed2026/fold1": 0.6029327541863326,
+        "rna/seed3026/fold1": 0.6377591682888203,
+        "rna/seed4026/fold1": 0.6066552713266281,
+        "small/seed2026/fold1": 0.48516750920694324
+      }
+    },
+    "independent_full_retraining": "pending"
   }
 }
