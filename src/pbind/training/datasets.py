@@ -32,26 +32,31 @@ def collate_multi(batch):
 class GroupProteinDataset(Dataset):
     """One item = one protein with its modality matrix and its patch/pocket bank entry."""
 
-    def __init__(self, ctx, split: str, df: pd.DataFrame, spec: dict, bank, label: str):
+    def __init__(self, ctx, split: str, df: pd.DataFrame, spec: dict, bank, label: str, mask: str | None = None):
         self.split, self.df, self.spec, self.bank, self.label = split, df.reset_index(drop=True), spec, bank, label
         self.store = store_of(ctx, split)
+        self.mask = mask
 
     def __len__(self):
         return len(self.df)
 
     def labels(self) -> np.ndarray:
-        return np.concatenate([np.asarray(x, dtype=np.float32) for x in self.df[self.label]])
+        frame = self.df if self.mask is None else self.df.loc[self.df[self.mask]]
+        return np.concatenate([np.asarray(x, dtype=np.float32) for x in frame[self.label]])
 
     def __getitem__(self, i):
         r = self.df.iloc[i]
         pid = str(r.prot_id)
         er, eg, gf = self.bank[(self.split, pid)]
-        return {
+        item = {
             "pid": pid,
             "mods": {m: concat_blocks(self.store, pid, b).astype(np.float32, copy=False) for m, b in self.spec.items()},
             "y": np.asarray(r[self.label], dtype=np.float32),
             "edge_res": er, "edge_group": eg, "group_feat": gf,
         }
+        if self.mask is not None:
+            item["mask"] = np.full(len(item["y"]), bool(r[self.mask]), dtype=bool)
+        return item
 
 
 def make_group_collate(feat_dim: int):
@@ -73,7 +78,7 @@ def make_group_collate(feat_dim: int):
                 eg_all.append(torch.from_numpy(b["edge_group"]).long() + goff)
             roff += L
             goff += G
-        return {
+        result = {
             "mods": mods,
             "y": y,
             "protein_index": torch.cat(pidx, 0),
@@ -81,5 +86,8 @@ def make_group_collate(feat_dim: int):
             "edge_group": torch.cat(eg_all, 0) if eg_all else torch.zeros((0,), dtype=torch.long),
             "group_feat": torch.cat(gf_all, 0) if gf_all else torch.zeros((0, feat_dim), dtype=torch.float32),
         }
+        if "mask" in batch[0]:
+            result["mask"] = torch.from_numpy(np.concatenate([b["mask"] for b in batch]))
+        return result
 
     return collate

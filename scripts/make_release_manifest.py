@@ -30,7 +30,8 @@ def main() -> int:
             "manuscript": "frozen predictions and official benchmark labels",
             "checkpoint_inference": [task for task, config in profile["profiles"].items()
                                      if config["checkpoint_inference"]],
-            "training": "full training reproduction pending",
+            "training": ("versioned training inputs available" if "training_inputs" in distribution["artifacts"]
+                         else "full training reproduction pending"),
         },
     }
     output = args.output if args.output.is_absolute() else root / args.output

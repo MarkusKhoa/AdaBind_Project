@@ -114,3 +114,48 @@ def test_metal_and_p2rank_thresholds_match_development_mcc(monkeypatch):
     config["methods"]["AdaBind"] = comparator
     with pytest.raises(ValueError, match="metal/AdaBind"):
         validate_development_thresholds(dev, profile)
+
+
+def test_segmented_archive_is_reassembled_before_extraction(tmp_path):
+    item = archive(tmp_path, "training", "training_bundle")
+    original = tmp_path / item["filename"]
+    payload = original.read_bytes()
+    original.unlink()
+    parts = [tmp_path / f"part-{i}" for i in range(2)]
+    for file, content in zip(parts, (payload[:50], payload[50:])):
+        file.write_bytes(content)
+    item["parts"] = [{"filename": f.name, "sha256": sha256(f)} for f in parts]
+    manifest = {"tiers": {"training": ["bundle"]}, "artifacts": {"bundle": item}}
+    out = tmp_path / "output"
+    prepare(manifest, "training", tmp_path, out)
+    assert (out / "training_bundle/fold1.pt").read_text() == "training"
+    parts[1].write_bytes(b"unexpected bytes")
+    with pytest.raises(ValueError, match="part SHA-256 mismatch"):
+        prepare(manifest, "training", tmp_path, out, force=True)
+    assert (out / "training_bundle/fold1.pt").read_text() == "training"
+
+
+def test_training_predictions_align_by_protein(monkeypatch):
+    import numpy as np
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from reproduce_training import align_scores
+
+    table = pd.DataFrame({"prot_id": ["a", "a", "b"]})
+    result = align_scores(table, np.array(["b", "a"]), np.array([.9, .2, .5]))
+    np.testing.assert_array_equal(result, [.2, .5, .9])
+    with pytest.raises(ValueError, match="expected proteins"):
+        align_scores(table, np.array(["a", "a"]), np.array([.9, .2, .5]))
+
+
+def test_fold_writes_require_real_local_output_paths(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from training_inputs import output_dir
+
+    path = tmp_path / "outputs"
+    path.mkdir()
+    stable = tmp_path / "final_model"
+    stable.mkdir()
+    (path / "fold1").symlink_to(stable)
+    with pytest.raises(ValueError, match="separate local output"):
+        output_dir(path, path / "fold1" / "checkpoint.pt")

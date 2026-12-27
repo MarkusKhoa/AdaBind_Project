@@ -90,8 +90,27 @@ four development entries excluded from the model runs because a matching structu
 Additional inputs, including exact-chain PDBs and links to historical caches and foundation-model weights,
 are indexed in [`release_artifacts.json`](release_artifacts.json) and the
 [AdaBind Drive source folder](https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW).
-The full training recipe and a complete precomputed feature store are pending. For the ESM-IF1 embedding
-workflow, see the environment versions and example commands in [`scripts/esmif_embed.py`](scripts/esmif_embed.py).
+
+### Train the manuscript profiles
+
+The training entry point fits the locked AdaBind profiles on the official development folds. It writes
+new checkpoints to the local run directory you choose. Download the training archive parts from
+the [versioned training inputs](https://drive.google.com/drive/folders/1pocJE9lPZ97W4lB4X8jkVZdHuYuVo98Q)
+into `downloads/`, alongside the raw and exact-chain PDB archives named in the release manifest.
+
+```bash
+python scripts/prepare_release.py --tier training --source downloads --destination data/release
+python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+  train --run results/retrained --task all
+python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+  evaluate --run results/retrained --task all --benchmark data/release/benchmark
+```
+
+Prepare the manuscript tier as above to supply the reference benchmark for evaluation. Use
+`--task metal --fold 1 --seed 42` for a single-fold run. The training input checks cover protein
+and residue order, feature dtypes, candidate memberships and file checksums. To rebuild features, use the
+`prepare` subcommand with `--structures data/release/shared_exact_pdb_v1`. Rebuilding ESM-IF1 requires the
+[ESM-IF1 embedding environment](scripts/esmif_embed.py). The archive supplies embeddings for checkpoint replay and retraining.
 
 ## Repository
 

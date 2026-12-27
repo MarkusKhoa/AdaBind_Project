@@ -114,22 +114,29 @@ class FeatureStore:
 
 
 # -------------------------------------------------------------------- computing one group
-def _load_legacy_file(fp: Path):
+def _load_legacy_file(fp: Path, *, strict: bool = False):
     """A legacy cache file: per-split pickle -> dict; per-protein .npz -> {block: arr}; .npy -> arr; else None."""
     if not fp.exists():
+        if strict:
+            raise FileNotFoundError(f"Feature file missing from the original cache: {fp}")
         return None
     try:
         if fp.suffix == ".npz":
-            with np.load(fp) as z:
+            with np.load(fp, allow_pickle=False) as z:
                 return {k: z[k] for k in z.files}
         if fp.suffix == ".npy":
-            return np.load(fp)
-        return load_pickle_dict(fp)
-    except Exception:  # unreadable / truncated legacy file -> recompute
+            return np.load(fp, allow_pickle=False)
+        data = load_pickle_dict(fp)
+        if strict and data is None:
+            raise ValueError("expected a readable dictionary")
+        return data
+    except Exception as exc:  # Some historical callers intentionally regenerate legacy caches.
+        if strict:
+            raise ValueError(f"Unreadable original feature cache: {fp}") from exc
         return None
 
 
-def _legacy_blocks(group: FeatureGroup, legacy_dir: Path, split: str, lengths: dict) -> dict:
+def _legacy_blocks(group: FeatureGroup, legacy_dir: Path, split: str, lengths: dict, *, strict: bool = False) -> dict:
     """{pid: {block: arr}} for proteins whose every block is in the original cache with shape (L, d)."""
     found, split_files = {}, {}
     for pid, L in lengths.items():
@@ -138,15 +145,19 @@ def _legacy_blocks(group: FeatureGroup, legacy_dir: Path, split: str, lengths: d
             fp = Path(legacy_dir) / pattern.format(split=split, pid=pid)
             if "{pid}" in pattern:  # one file per protein: {block: arr} (.npz) or arr (.npy)
                 if fp not in protein_files:
-                    protein_files[fp] = _load_legacy_file(fp)
+                    protein_files[fp] = _load_legacy_file(fp, strict=strict)
                 v = protein_files[fp]
             else:  # one pickle per split: {pid: arr or {block: arr}}
                 if fp not in split_files:
-                    split_files[fp] = _load_legacy_file(fp) or {}
+                    split_files[fp] = _load_legacy_file(fp, strict=strict) or {}
                 v = split_files[fp].get(pid)
             arr = v.get(b) if isinstance(v, dict) else v
-            if arr is not None and np.shape(arr) == (L, group.dim(b)):
+            if arr is not None and np.shape(arr) == (L, group.dim(b)) and (
+                not strict or np.isfinite(arr).all()
+            ):
                 blocks[b] = np.asarray(arr)
+            elif strict:
+                raise ValueError(f"{split}/{pid}/{b}: missing or invalid values in {fp}")
         if set(blocks) == set(group.blocks):
             found[pid] = blocks
     return found
@@ -159,7 +170,7 @@ def compute_group(group: FeatureGroup, df: pd.DataFrame, split: str, paths, opts
     from tqdm.auto import tqdm
 
     seqs = {str(r.prot_id): str(r.sequence)[:opts.max_residues] for r in df.itertuples()}
-    data = _legacy_blocks(group, legacy_dir, split, {p: len(s) for p, s in seqs.items()}) \
+    data = _legacy_blocks(group, legacy_dir, split, {p: len(s) for p, s in seqs.items()}, strict=require_legacy) \
         if legacy_dir is not None and group.legacy_cache else {}
     todo = [p for p in seqs if p not in data]
     print(f"[{split}] {group.name}: {len(data)} imported from backend cache, {len(todo)} to compute")
@@ -182,7 +193,7 @@ def compute_group(group: FeatureGroup, df: pd.DataFrame, split: str, paths, opts
 
 def _structures(group: FeatureGroup, df: pd.DataFrame, split: str, paths, pids: list) -> list:
     """The PDB each protein is computed from: ESMFold file, or its exact-sequence chain-A copy (nuclear/small)."""
-    if group.needs != "structure":
+    if group.needs != "structure" and not (group.needs == "batch" and group.structure == "exact_chain_a"):
         return [None] * len(pids)
     if group.structure == "esmfold":
         return [resolve_predicted_pdb(paths, p, split) for p in pids]

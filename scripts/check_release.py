@@ -13,7 +13,8 @@ import pandas as pd
 
 from audit_dataset_integrity import load_tables
 from prepare_release import ROOT, sha256
-from reproduce_manuscript import LABELS, SPLITS, load_inputs, load_profile
+from reproduce_manuscript import LABELS, load_inputs, load_profile
+from training_inputs import TASKS, input_paths, validate_features
 
 
 def raw_inputs(root: Path, profile: dict) -> None:
@@ -82,28 +83,9 @@ def checkpoint_inputs(root: Path, profile: dict) -> None:
                     raise ValueError(f"{member}: expected five hash-verified fold checkpoints")
 
 
-def training_inputs(root: Path, profile: dict) -> None:
+def training_inputs(root: Path, profile: dict, bundle: Path) -> None:
     raw_inputs(root, profile)
-    release = root.parent
-    fs = Path(os.environ.get("PBIND_FEATURE_STORE", release / "feature_store"))
-    metadata = json.loads((fs / "manifest.json").read_text(encoding="utf-8"))
-    blocks = ("ESM", "ESMIF", "ATOM", "CHEM", "METALSPEC", "ELEC3D", "TOPO", "SOLV", "SEQMOTIF",
-              "ACCESS", "SM_POCKET3D44", "SM_TOPO16", "NA_PATCH3D40", "NA_TOPO12")
-    for split in SPLITS:
-        index = pd.read_csv(fs / split / "index.csv")
-        if index.empty or not index.prot_id.is_unique or (index.end <= index.start).any():
-            raise ValueError(f"{fs / split}: invalid feature index")
-        count = int(metadata["splits"][split]["n_residues"])
-        if count != index.end.max() or not np.array_equal(index.start, np.r_[0, index.end.to_numpy()[:-1]]):
-            raise ValueError(f"{fs / split}: feature index disagrees with manifest")
-        with np.load(fs / split / "labels.npz", allow_pickle=False) as y:
-            if any(y[label].shape != (count,) for label in LABELS):
-                raise ValueError(f"{fs / split}: missing or misaligned feature labels")
-        for block in blocks:
-            data = np.load(fs / split / f"{block}.npy", allow_pickle=False, mmap_mode="r")
-            if data.shape != (count, int(metadata["blocks"][block]["dim"])):
-                raise ValueError(f"{split}/{block}: invalid feature block size")
-    raise ValueError("A complete training configuration with candidate caches is not registered for this release")
+    validate_features(input_paths(root, bundle), bundle, profile, TASKS)
 
 
 def main() -> int:
@@ -112,14 +94,16 @@ def main() -> int:
     parser.add_argument("--tier", choices=("raw", "manuscript", "inference", "training"),
                         help="which tier to inspect (omit to show all tiers)")
     parser.add_argument("--strict", action="store_true", help="return a nonzero status for an incomplete tier")
+    parser.add_argument("--training-bundle", type=Path, help="training bundle (default: <base>/training_bundle)")
     args = parser.parse_args()
     base = args.base
     profile = load_profile()
     raw = base if (base / "labels").is_dir() else base / "zenodo_adabind_data_v1"
     benchmark = base if (base / "TestSet300.csv.gz").is_file() else base / "benchmark"
     checkpoint = base if (base / "example/input.json").is_file() else base / "final_model"
+    bundle = args.training_bundle or base / "training_bundle"
     checks = {"raw": (raw_inputs, raw), "manuscript": (load_inputs, benchmark),
-              "inference": (checkpoint_inputs, checkpoint), "training": (training_inputs, raw)}
+              "inference": (checkpoint_inputs, checkpoint), "training": (lambda path, p: training_inputs(path, p, bundle), raw)}
     status = {}
     for tier in ((args.tier,) if args.tier else checks):
         check, path = checks[tier]

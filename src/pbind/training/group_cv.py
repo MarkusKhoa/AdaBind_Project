@@ -73,6 +73,11 @@ def train_group_fold(make_model: Callable, tr_ds, va_ds, collate, fold: int, cfg
         b = to_device(b, device)
         logits = _forward(m, b)
         if loss.kind == "bce":
+            if "mask" in b:
+                selected = b["mask"]
+                return torch.nn.functional.binary_cross_entropy_with_logits(
+                    logits[selected], b["y"][selected], pos_weight=pos_weight, reduction="sum"
+                ) / selected.sum().clamp_min(1), 0.0
             return bce(logits, b["y"]), 0.0
         total, rank = v2_loss(logits, b["y"], b["protein_index"], pos_weight, loss.hardneg, loss.lam,
                               loss.margin, loss.k_min, loss.k_max)

@@ -5,10 +5,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import stat
 import tarfile
 import zipfile
 from collections.abc import Iterator
+from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
@@ -66,12 +68,38 @@ def extract(path: Path, destination: Path) -> None:
             archive.extractall(destination, filter="data")
 
 
+def assemble_archive(item: dict, source: Path, stack: ExitStack) -> Path:
+    archive = source / item["filename"]
+    if archive.exists() or not item.get("parts"):
+        return archive
+    name = Path(item["filename"])
+    if name.name != item["filename"] or any(
+        Path(part["filename"]).name != part["filename"] for part in item["parts"]
+    ):
+        raise ValueError("Archive and part filenames must be relative basenames")
+    temporary = Path(stack.enter_context(TemporaryDirectory(prefix=".adabind-archive-")))
+    combined = temporary / name
+    with combined.open("wb") as out:
+        for part in item["parts"]:
+            path = source / part["filename"]
+            if sha256(path) != part["sha256"]:
+                raise ValueError(f"{path}: part SHA-256 mismatch")
+            with path.open("rb") as stream:
+                shutil.copyfileobj(stream, out, length=1024 * 1024)
+    return combined
+
+
 def prepare(manifest: dict, tier: str, source: Path, destination: Path, *, check_only=False, force=False):
+    with ExitStack() as stack:
+        _prepare(manifest, tier, source, destination, stack, check_only=check_only, force=force)
+
+
+def _prepare(manifest, tier, source, destination, stack, *, check_only, force):
     archives = []
     owners: dict[str, str] = {}
     for key in manifest["tiers"][tier]:
         item = manifest["artifacts"][key]
-        archive = source / item["filename"]
+        archive = assemble_archive(item, source, stack)
         digest = sha256(archive)
         if digest != item["sha256"]:
             raise ValueError(f"{archive}: SHA-256 mismatch, got {digest}, expected {item['sha256']}")

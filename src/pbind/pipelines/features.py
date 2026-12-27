@@ -62,7 +62,7 @@ def group_bank(ws: Workspace, which: str = "v1", force: bool = False):
 
 
 def build_store(base=None, local=None, groups=None, esm_batch_size: int = 8, device=None, force: bool = False,
-                legacy: bool = True):
+                legacy: bool = True, require_legacy: bool = False):
     """Fill the residue feature store (``<BASE>/feature_store``) for the 3 splits, without opening a workspace.
     groups: names in ``pbind.features.api.FEATURE_GROUPS`` (default: all); finished groups are reused unless
     ``force``; ``legacy`` imports the original backend caches found in ``cache/spatial_revamp/``."""
@@ -77,7 +77,8 @@ def build_store(base=None, local=None, groups=None, esm_batch_size: int = 8, dev
     frames = backend_frames(paths, [p for ids in folds.values() for p in ids])
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     return build_feature_store(paths, {split: frames[key] for split, key in STORE_KEY.items()},
-                               groups, device=device, esm_batch_size=esm_batch_size, force=force, legacy=legacy)
+                               groups, device=device, esm_batch_size=esm_batch_size, force=force, legacy=legacy,
+                               require_legacy=require_legacy)
 
 
 def precompute_all(tasks=("metal", "nuclear", "small"), base=None, local=None, esm_batch_size: int = 8,

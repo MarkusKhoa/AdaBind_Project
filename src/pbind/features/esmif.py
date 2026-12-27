@@ -67,7 +67,7 @@ def load_esmif(device=None):
 
 
 @torch.inference_mode()
-def embed_structure(chain_pdb, sequence: str, model, alphabet, conv, device) -> np.ndarray:
+def embed_structure(chain_pdb, sequence: str, model, alphabet, conv, device, dtype=np.float16) -> np.ndarray:
     """Encoder output for one chain-A PDB, BOS/EOS dropped — same call as inference/predictor.py."""
     import esm.inverse_folding
 
@@ -78,7 +78,7 @@ def embed_structure(chain_pdb, sequence: str, model, alphabet, conv, device) -> 
                          f"({len(pdb_seq)} vs {len(sequence)} residues)")
     c, conf, _, _, pad = conv(alphabet)([(coords, None, None)], device=device)
     enc = model.encoder.forward(c, pad, conf, return_all_hiddens=False)
-    return enc["encoder_out"][0][1:-1, 0].cpu().numpy().astype(np.float16)
+    return enc["encoder_out"][0][1:-1, 0].cpu().numpy().astype(dtype)
 
 
 @feature_group("ESMIF_EF", columns={"ESMIF_EF": [f"esmif_{k}" for k in range(ESMIF_DIM)]}, needs="batch",
@@ -86,6 +86,17 @@ def embed_structure(chain_pdb, sequence: str, model, alphabet, conv, device) -> 
                legacy_cache={"ESMIF_EF": "{split}/esm_if/{pid}.npy"}, optional=True)
 def esmif_ef(proteins, opts) -> dict:
     """ESM-IF1 encoder embedding (512-d, fp16) on the exact-sequence chain-A copy of the ESMFold structure."""
+    return _embed_batch(proteins, opts, "ESMIF_EF", np.float16)
+
+
+@feature_group("ESMIF", columns={"ESMIF": [f"esmif_{k}" for k in range(ESMIF_DIM)]}, needs="batch",
+               structure="exact_chain_a", optional=True)
+def esmif_metal(proteins, opts) -> dict:
+    """Float32 ESM-IF1 encoder embeddings on exact-sequence ESMFold structures."""
+    return _embed_batch(proteins, opts, "ESMIF", np.float32)
+
+
+def _embed_batch(proteins, opts, block, dtype) -> dict:
     from tqdm.auto import tqdm
 
     device = opts.device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -95,10 +106,10 @@ def esmif_ef(proteins, opts) -> dict:
         for p in tqdm(proteins, desc="ESM-IF"):
             if p.pdb is None:
                 raise ValueError(f"{p.pid}: no chain-A structure available")
-            arr = embed_structure(p.pdb, p.sequence, model, alphabet, conv, device)
+            arr = embed_structure(p.pdb, p.sequence, model, alphabet, conv, device, dtype=dtype)
             if arr.shape != (len(p.sequence), ESMIF_DIM):
                 raise ValueError(f"{p.pid}: ESM-IF alignment mismatch {arr.shape}")
-            out[p.pid] = {"ESMIF_EF": arr}
+            out[p.pid] = {block: arr}
     finally:
         del model
         gc.collect()
