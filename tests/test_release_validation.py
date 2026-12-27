@@ -84,3 +84,33 @@ def test_manifest_inference_requires_checkpoint_files(tmp_path, monkeypatch):
     (tmp_path / "manifest.json").write_text("{}")
     with pytest.raises(ValueError, match="missing, empty"):
         checkpoint_inputs(tmp_path, load_profile())
+
+
+def test_metal_and_p2rank_thresholds_match_development_mcc(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from reproduce_manuscript import pooled_development_mcc_threshold, validate_development_thresholds
+
+    dev = pd.DataFrame({
+        "y_metal_binding": [0, 0, 1, 1],
+        "p_metal__AdaBind": [0.1, 0.65, 0.75, 0.9],
+        "p_pocket__P2Rank": [0.05, 0.2, 0.3, 0.4],
+    })
+    y = dev.y_metal_binding
+    model = pooled_development_mcc_threshold(y, dev.p_metal__AdaBind)
+    comparator = pooled_development_mcc_threshold(y, dev.p_pocket__P2Rank)
+    config = {
+        "label": "y_metal_binding",
+        "threshold": model,
+        "threshold_selection": "dev_oof_mcc_grid100",
+        "comparator_threshold_selection": {"P2Rank": "development_mcc_grid100"},
+        "methods": {"AdaBind": model, "P2Rank": comparator},
+    }
+    profile = {"profiles": {"metal": config}}
+    validate_development_thresholds(dev, profile)
+    config["methods"]["P2Rank"] = model
+    with pytest.raises(ValueError, match="metal/P2Rank"):
+        validate_development_thresholds(dev, profile)
+    config["methods"]["P2Rank"] = comparator
+    config["methods"]["AdaBind"] = comparator
+    with pytest.raises(ValueError, match="metal/AdaBind"):
+        validate_development_thresholds(dev, profile)

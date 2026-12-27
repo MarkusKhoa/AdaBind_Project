@@ -67,8 +67,11 @@ def checkpoint_inputs(root: Path, profile: dict) -> None:
     if not tasks or set(models) != tasks:
         raise ValueError("Checkpoint manifest and manuscript inference tasks disagree")
     for task, model in models.items():
-        if model["threshold"] != profile["profiles"][task]["threshold"]:
+        config = profile["profiles"][task]
+        if model["threshold"] != config["threshold"]:
             raise ValueError(f"{task}: checkpoint threshold differs from the manuscript threshold")
+        if config.get("threshold_selection") and model.get("threshold_rule") != config["threshold_selection"]:
+            raise ValueError(f"{task}: checkpoint threshold rule differs from the manuscript rule")
         if not model["terms"]:
             raise ValueError(f"{task}: no checkpoint members")
         for term in model["terms"]:

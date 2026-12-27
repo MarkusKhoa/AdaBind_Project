@@ -66,7 +66,7 @@ def _seeds(prefix):
 
 PROFILES = {  # task -> (terms [(folders averaged together, weight)], Dev-OOF threshold, threshold rule)
     "final": {
-        "metal": ([(("mlp_esmif",), 1.0)], 0.9148463010787964, "dev_oof_f1_opt"),
+        "metal": ([(("mlp_esmif",), 1.0)], 0.9540404040404041, "dev_oof_mcc_grid100"),
         "nuclear": ([(("v1",), 0.2), (_seeds("v1_esmif_prott5"), 0.4), (_seeds("ms_esmif_prott5"), 0.4)],
                     0.7078787878787879, "dev_oof_mcc_grid199"),
         "small": ([(("v1",), 0.1), (("ms",), 0.1), (_seeds("v1_esmif_prott5"), 0.4), (_seeds("ms_esmif_prott5"), 0.4)],

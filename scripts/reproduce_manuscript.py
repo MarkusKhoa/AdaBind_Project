@@ -13,14 +13,18 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
 
+from pbind.evaluation.localisation import protein_resamples
+from pbind.evaluation.thresholds import optimize_thresholds_exact
+
 from audit_dataset_integrity import load_tables
-from finalize_metrics import SPLITS, TESTS, curves_and_counts, per_protein, score
+from finalize_metrics import SPLITS, TESTS, curves_and_counts, per_protein, protein_counts, protein_means, score
 from prepare_release import ROOT, sha256
 
 PROFILE = ROOT / "manuscript_profile.json"
 LABELS = ("metal_binding", "small_binding", "nuclear_binding")
 PHOTOSYSTEM = {"Q32904", "E1C9L3", "P17227"}
 TEST_SEQUENCE_DUPLICATES = {"P62801", "P62805", "P84233"}
+MCC_THRESHOLD_GRID = np.linspace(0.1, 0.99, 100)
 
 
 def load_profile() -> dict:
@@ -62,6 +66,37 @@ def validate_split(frame: pd.DataFrame, official: pd.DataFrame, kinds: pd.Series
             raise ValueError(f"{split}: {task} labels disagree with the official benchmark")
 
 
+def pooled_development_mcc_threshold(labels, probabilities) -> float:
+    """Maximize pooled residue-level MCC on the manuscript grid."""
+    order = np.argsort(probabilities, kind="stable")
+    sorted_p = np.asarray(probabilities)[order]
+    positives = np.r_[0, np.cumsum(np.asarray(labels)[order])]
+    offsets = np.searchsorted(sorted_p, MCC_THRESHOLD_GRID, side="left")
+    tp = positives[-1] - positives[offsets]
+    fn = positives[offsets]
+    fp = len(labels) - offsets - tp
+    tn = offsets - fn
+    denominator = np.sqrt((tp + fp).astype(float) * (tp + fn) * (tn + fp) * (tn + fn))
+    mcc = np.divide(tp * tn - fp * fn, denominator, out=np.zeros_like(denominator), where=denominator > 0)
+    return float(MCC_THRESHOLD_GRID[mcc.argmax()])
+
+
+def validate_development_thresholds(frame: pd.DataFrame, profile: dict) -> None:
+    for task, config in profile["profiles"].items():
+        if task == "metal" and config.get("threshold_selection") is None:
+            continue  # The earlier release archives the metal F1 operating point without OOF scores.
+        subset = frame[frame.na_kind_known] if task in ("dna", "rna") else frame
+        labels = subset[config["label"]].to_numpy()
+        methods = ("AdaBind", *config.get("comparator_threshold_selection", ()))
+        for method in methods:
+            probabilities = subset[probability_column(task, method)].to_numpy()
+            expected = pooled_development_mcc_threshold(labels, probabilities)
+            if expected != config["methods"][method]:
+                raise ValueError(f"{task}/{method}: frozen threshold disagrees with development predictions")
+        if config["threshold"] != config["methods"]["AdaBind"]:
+            raise ValueError(f"{task}: predictor and evaluation thresholds differ")
+
+
 def load_inputs(root: Path, profile: dict) -> dict[str, pd.DataFrame]:
     for file, checksum in profile["inputs"].items():
         if sha256(root / file) != checksum:
@@ -86,27 +121,7 @@ def load_inputs(root: Path, profile: dict) -> dict[str, pd.DataFrame]:
         if split == "DevSet1010":
             if not np.array_equal(frame.fold, frame.prot_id.map(folds)):
                 raise ValueError(f"{split}: prediction folds disagree with the official folds")
-            positive = frame.na_kind_known
-            for task in ("small", "nuclear", "dna", "rna"):
-                select = positive if task in ("dna", "rna") else slice(None)
-                cfg = profile["profiles"][task]
-                y = frame.loc[select, cfg["label"]]
-                probabilities = frame.loc[select, f"p_{task}__AdaBind"]
-                thresholds = np.linspace(0.1, 0.99, 100)
-                # Sort once and derive MCC for every candidate from cumulative confusion counts.
-                order = np.argsort(probabilities.to_numpy(), kind="stable")
-                sorted_p = probabilities.to_numpy()[order]
-                positives = np.r_[0, np.cumsum(y.to_numpy()[order])]
-                offsets = np.searchsorted(sorted_p, thresholds, side="left")
-                n = len(y)
-                tp = positives[-1] - positives[offsets]
-                fn = positives[offsets]
-                fp = n - offsets - tp
-                tn = offsets - fn
-                denominator = np.sqrt((tp + fp).astype(float) * (tp + fn) * (tn + fp) * (tn + fn))
-                mcc = np.divide(tp * tn - fp * fn, denominator, out=np.zeros_like(denominator), where=denominator > 0)
-                if cfg["threshold"] != thresholds[mcc.argmax()]:
-                    raise ValueError(f"{task}: frozen threshold disagrees with development OOF")
+            validate_development_thresholds(frame, profile)
         else:
             for task, config in profile["profiles"].items():
                 prediction_models(frame, task, config)
@@ -147,6 +162,40 @@ def duplicate_sensitivity(inputs: dict, profile: dict) -> pd.DataFrame:
                                                 frame[~frame.prot_id.isin(TEST_SEQUENCE_DUPLICATES)])):
             p = group[probability_column(task, "AdaBind")]
             rows.append({"task": task, "scope": scope, "AUPRC": average_precision_score(group[cfg["label"]], p)})
+    return pd.DataFrame(rows)
+
+
+def metal_threshold_sensitivity(inputs: dict, threshold: float, bootstrap: int, seed: int) -> pd.DataFrame:
+    """Use the same test scores and paired protein draws for both DevSet-selected cutoffs."""
+    dev = inputs["DevSet1010"]
+    f1_threshold = optimize_thresholds_exact(dev.y_metal_binding, dev.p_metal__AdaBind)["dev_oof_positive_f1_opt"]
+    rows = []
+    for split in TESTS:
+        frame = inputs[split]
+        groups, proteins = pd.factorize(frame.prot_id)
+        n = len(proteins)
+        y = frame.y_metal_binding.to_numpy()
+        draws = protein_resamples(n, bootstrap, seed)
+        draws = draws[draws @ np.bincount(groups, weights=y, minlength=n) > 0]
+        row = {"scope": split}
+        samples = {}
+        for rule, cutoff in (("f1", f1_threshold), ("mcc", threshold)):
+            calls = frame.p_metal__AdaBind.to_numpy() >= cutoff
+            counts = protein_counts(y, calls, groups, n)
+            means = protein_means(counts, np.ones(n))
+            row.update({f"{rule}_threshold": cutoff, f"{rule}_tp": np.count_nonzero(calls & (y == 1)),
+                        f"{rule}_fp": np.count_nonzero(calls & (y == 0))})
+            eligible = counts["inc"]
+            samples[rule] = {}
+            for metric in ("F1", "MCC"):
+                row[f"{rule}_{metric}"] = means[metric]
+                samples[rule][metric] = (draws @ (eligible * counts[metric])) / (draws @ eligible)
+        for metric in ("F1", "MCC"):
+            delta = samples["mcc"][metric] - samples["f1"][metric]
+            lo, hi = np.percentile(delta, [2.5, 97.5])
+            row.update({f"delta_{metric}": row[f"mcc_{metric}"] - row[f"f1_{metric}"],
+                        f"delta_{metric}_ci_lo": lo, f"delta_{metric}_ci_hi": hi})
+        rows.append(row)
     return pd.DataFrame(rows)
 
 
@@ -249,6 +298,11 @@ def evaluate(inputs: dict, profile: dict, out: Path, bootstrap: int, *, figures=
              "development_label_comparison": development_comparison(inputs["DevSet1010"]),
              "duplicate_sequence_sensitivity": duplicate_sensitivity(inputs, profile),
              "matched_budget_recovery": matched_budget_recovery(inputs)}
+    metal = profile["profiles"]["metal"]
+    if metal.get("threshold_selection"):
+        files["metal_threshold_sensitivity"] = metal_threshold_sensitivity(
+            inputs, metal["threshold"], bootstrap, profile["bootstrap"]["seed"]
+        )
     for name, table in files.items():
         table.to_csv(out / f"{name}.csv", index=False)
     if figures:

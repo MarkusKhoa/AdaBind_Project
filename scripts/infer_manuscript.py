@@ -41,7 +41,7 @@ def main() -> int:
         parser.exit(1, f"{sample['prot_id']}: pipeline error {pipeline_error:.6g}, "
                        f"frozen benchmark error {benchmark_error:.6g} or threshold calls differ\n")
     print(f"{sample['prot_id']}: {len(reference)} residues, pipeline error {pipeline_error:.2g}, "
-          f"frozen benchmark error {benchmark_error:.2g}, identical threshold calls")
+          f"frozen benchmark error {benchmark_error:.2g}, identical calls at threshold {threshold:.4f}")
     return 0
 
 

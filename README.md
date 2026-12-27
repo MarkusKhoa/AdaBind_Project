@@ -26,8 +26,8 @@ against its SHA-256 in [`release_artifacts.json`](release_artifacts.json).
 
 | Step | Archive | Contents |
 | --- | --- | --- |
-| Benchmark evaluation and contact cases | [`adabind_manuscript_benchmark_v1.zip`](https://drive.google.com/file/d/1sRi9C2lBuLuPSGfpHKa-QnOBE9xbnMH4/view) | Frozen AdaBind and comparator scores, benchmark labels and folds |
-| Metal checkpoint example | [`adabind_metal_checkpoints_v1.zip`](https://drive.google.com/file/d/1sT-HiajumFGD-D5rRe9wQDTLE8UznEBR/view) | Five fold checkpoints, a structure, precomputed embeddings and reference scores |
+| Benchmark evaluation and contact cases | [`adabind_manuscript_benchmark_v3.zip`](https://github.com/MarkusKhoa/AdaBind_Project/releases/download/benchmark-v3/adabind_manuscript_benchmark_v3.zip) | Development and test residue scores, official labels and folds, and comparator test scores |
+| Metal checkpoint example | [`adabind_metal_checkpoints_v2.zip`](https://github.com/MarkusKhoa/AdaBind_Project/releases/download/benchmark-v3/adabind_metal_checkpoints_v2.zip) | Five fold checkpoints, the decision threshold, a structure, embeddings and reference scores |
 | Raw benchmark data | [`AdaBind_data_v1.tar.gz` on Zenodo](https://zenodo.org/records/25557921) | Benchmark labels, official folds, DNA/RNA annotations and ESMFold structures |
 
 ### Recalculate the benchmark tables and figures
@@ -37,14 +37,18 @@ python scripts/prepare_release.py --tier manuscript --source downloads --destina
 python scripts/reproduce_manuscript.py --base data/release/benchmark --out results/manuscript
 ```
 
-The evaluator checks residue identities, label vectors and official development folds before scoring.
+The evaluator checks residue identities, labels, official folds and development thresholds before scoring.
 The full run uses 10,000 protein bootstrap draws with seed 2026 and writes the benchmark tables, paired
 AUPRC differences, sensitivity analyses and figures. Add `--boot 20 --no-figures` to check point estimates
 and inputs quickly. [`manuscript_profile.json`](manuscript_profile.json) records the frozen prediction profiles,
 thresholds, file checksums and table reference values.
 
-AUPRC and AUROC are pooled across residues. Thresholded metrics are averaged over proteins with at least one
-labelled or predicted positive residue. One exact sequence appears in both test sets. The pooled results
+AUPRC and AUROC are pooled across residues. For all four AdaBind tasks, thresholds maximise pooled MCC
+on out-of-fold DevSet1010 scores over 100 thresholds from 0.10 to 0.99. Reported thresholded metrics are
+averaged over proteins with at least one labelled or predicted positive residue. The output
+`metal_threshold_sensitivity.csv` compares the development F1 and MCC operating points.
+The benchmark DNA and RNA predictors use ESM-2, ESM-IF1 and patch descriptors.
+One exact sequence appears in both test sets. The pooled results
 retain the benchmark split membership, and the evaluator also reports sensitivity to exact-sequence duplicates.
 
 ### Run the metal checkpoint example on CPU
@@ -56,6 +60,7 @@ python scripts/infer_manuscript.py --base data/release/final_model
 ```
 
 The example tests all five metal checkpoints on one protein with an ESMFold structure and saved embeddings.
+It uses the metal threshold of 0.9540 selected by development MCC.
 It checks a maximum absolute error of `0.0001` against the archived inference output and `0.001` against the
 frozen benchmark scores, with identical calls at the decision threshold. The benchmark evaluator uses the
 archived predictions for all four ligand classes.
