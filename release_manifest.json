@@ -1,12 +1,12 @@
 {
-  "created_utc": "2026-12-27T02:07:04.159084+00:00",
-  "manuscript_reference_commit": "90c611a3b261fb65922e98cc4b80ebef73ce61bc",
+  "created_utc": "2026-12-27T02:08:31.746193+00:00",
+  "manuscript_reference_commit": "fbebbf95ad59f5e68849e7c681b122cbae5696fd",
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "zenodo_record": "https://zenodo.org/records/25557921",
   "zenodo_record_status": "verified",
   "manifest_sha256": {
     "release_artifacts.json": "d98f0f3efbf1bb0a916c8c518aa7d9f93b82caae1ff1d994c423747d1cf956f8",
-    "manuscript_profile.json": "e0f168c641140ae9254a807013701e75b6e29efeb1b2a1fcef80e0d1fd3fbf9e"
+    "manuscript_profile.json": "c5cc0de02741f6c965d8ed6272fb7e4894c156ba7d634922a87a5a1bdb5fc4fe"
   },
   "artifacts": {
     "manuscript_benchmark": {
@@ -46,9 +46,9 @@
     ],
     "training": "full training reproduction pending"
   },
-  "manuscript_release_commit": "90c611a3b261fb65922e98cc4b80ebef73ce61bc",
+  "manuscript_release_commit": "fbebbf95ad59f5e68849e7c681b122cbae5696fd",
   "manuscript_outputs": {
-    "AdaBind_manuscript_jcheminf.pdf": "22085351b5baeb932b155defa328743ee629f12df9ae2251be1812d617ace7d5",
+    "AdaBind_manuscript_jcheminf.pdf": "ee7c8078c9c4d0c77462608f356898e0ea6ba6a59a05a7cad48394675eb9bd94",
     "AdaBind_supplementary_jcheminf.pdf": "1add9e4a4e4d0028b14e68199b76e566450a49e03162570c6295b4361dd9b170"
   },
   "verified_environment": {
