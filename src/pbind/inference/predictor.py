@@ -1,34 +1,26 @@
-"""Single-protein inference with the final models: what an application calls.
+"""Single-protein inference using the supplied checkpoint manifest.
 
     from pbind import Predictor
-    P = Predictor(final_model_dir, weights_dir, profile="final")       # load once (e.g. at server start)
-    result = P.predict(sequence, "metal", pdb=pdb_text)               # residue-level prediction dictionary
+    predictor = Predictor(checkpoint_dir, weights_dir)
+    result = predictor.predict(sequence, "metal", pdb=pdb_text)
 
-Every step reproduces the training pipeline:
-  * structure  the ESMFold PDB as given (standard blocks: ATOM/CHEM/MULTI2/ACCESS) and its exact-sequence chain-A copy
-               (NA_* / SM_* blocks, patch / pocket banks), exactly like the training caches;
-  * embeddings ESM-2 (fp32 forward, stored fp16), ProtT5 (fp16 on GPU / fp32 on CPU, stored fp16), ESM-IF (512-d,
-               computed by the caller with scripts/esmif_embed.py, or in-process when
-               ``fair-esm`` is importable); ESM-IF enters the metal MLP as float32 and the hypergraphs fp16-rounded;
-  * models     final_model/manifest.json: profile terms, weights, thresholds; every checkpoint is sha1-checked
-               against the manifest before it is loaded.
+The manifest specifies available tasks, embeddings, weights and thresholds.
+Each checkpoint is verified against the manifest before loading.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import re
 import tempfile
 from pathlib import Path
 
 import numpy as np
 import torch
 
-TASKS = ("metal", "nuclear", "small")
 AA20 = frozenset("ACDEFGHIKLMNPQRSTVWY")
 MIN_LEN, MAX_LEN, MAX_TRAINED_LEN = 30, 1000, 813
-EMB_DIMS = {"ESM": 1280, "PROTT5": 1024, "ESMIF": 512}
-FOLDER = {"esm2": "esm2_t33_650M_UR50D", "prott5": "prot_t5_xl_half_uniref50-enc", "esmif": "esm_if1"}
+EMB_DIMS = {"ESM": 1280, "ESMIF": 512}
+FOLDER = {"esm2": "esm2_t33_650M_UR50D", "esmif": "esm_if1"}
 GROUP = {"nuclear": "patch", "small": "pocket"}
 TASK_BLOCKS = {  # hand-crafted blocks per task: (feature group, structure the group reads)
     "metal": (("ATOM_CHEM", "raw"), ("MULTI2", "raw")),
@@ -58,34 +50,29 @@ def _sha16(fp: Path) -> str:
 
 
 class Predictor:
-    def __init__(self, final_model_dir, weights_dir=None, profile: str = "final", device=None):
-        self.root = Path(final_model_dir)
+    def __init__(self, checkpoint_dir, weights_dir=None, profile: str = "release", device=None):
+        self.root = Path(checkpoint_dir)
         raw = (self.root / "manifest.json").read_bytes()
         self.manifest = json.loads(raw)
-        if "profiles" not in self.manifest or profile not in self.manifest["profiles"]:
-            raise ValueError(f"{self.root}/manifest.json has no profile {profile!r}; use the manifest shipped with pbind")
+        profiles = self.manifest.get("profiles", {})
+        if profile not in profiles:
+            raise ValueError(f"{self.root}/manifest.json has no profile {profile!r}; use the supplied checkpoint directory")
         self.profile = profile
         self.model_version = hashlib.sha1(raw).hexdigest()[:12]
         self.weights_dir = Path(weights_dir) if weights_dir else None
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self._ckpt = {}
-        self._esm = self._t5 = self._esmif = None
+        self._esm = self._esmif = None
 
     # ------------------------------------------------------------------ public API
     def needs(self, task: str) -> tuple[str, ...]:
-        """Embeddings a task needs (metal: ESM + ESMIF; nuclear / small: + PROTT5)."""
-        required = self.manifest["profiles"][self.profile][task].get("embeddings")
-        if required is not None:
-            return tuple(required)
-        return ("ESM", "ESMIF") if task == "metal" else ("ESM", "ESMIF", "PROTT5")
+        """Return the embedding names required for a task in the loaded profile."""
+        return tuple(self.manifest["profiles"][self.profile][task]["embeddings"])
 
     def predict(self, sequence: str, binding_type: str, pdb: str, embeddings: dict | None = None,
                 return_pdb: bool = True) -> dict:
-        """``pdb``: ESMFold PDB text (or a path). ``embeddings``: optional {"ESM", "ESMIF", "PROTT5"} (L, d) arrays
-        computed by the caller; the missing ones are computed here (ESMIF only if fair-esm is importable)."""
+        """Predict from ESMFold PDB text or a path and optional caller-supplied embeddings."""
         task = str(binding_type).strip().lower()
-        if task not in TASKS:
-            raise InputError(f"binding_type must be one of {TASKS}")
         if task not in self.manifest["profiles"][self.profile]:
             raise InputError(f"{task} is unavailable in profile {self.profile!r}")
         seq = clean_sequence(sequence)
@@ -143,7 +130,7 @@ class Predictor:
         for name in names:
             arr = given.get(name)
             if arr is None:
-                arr = {"ESM": self.esm2, "PROTT5": self.prott5, "ESMIF": lambda s: self.esmif(chain_pdb, s)}[name](seq)
+                arr = {"ESM": self.esm2, "ESMIF": lambda s: self.esmif(chain_pdb, s)}[name](seq)
             arr = np.asarray(arr)
             if arr.shape != (len(seq), EMB_DIMS[name]):
                 raise InputError(f"{name} embedding has shape {arr.shape}, expected {(len(seq), EMB_DIMS[name])}")
@@ -164,36 +151,6 @@ class Predictor:
             self._esm = load_esm_model(str(self._weights("esm2")), self.device)
         tok, model = self._esm
         return embed_sequences([("q", seq)], tok, model, self.device, batch_size=1, progress=False)["q"]
-
-    def prott5(self, seq: str) -> np.ndarray:
-        if self._t5 is None:
-            from transformers import T5EncoderModel
-
-            d = self._weights("prott5")
-            try:
-                from transformers import T5Tokenizer
-
-                tok = T5Tokenizer.from_pretrained(str(d), do_lower_case=False)
-                ids_fn = lambda clean: tok(" ".join(clean), add_special_tokens=True)["input_ids"]
-                unk = tok.unk_token_id
-            except Exception:  # transformers without a usable slow tokenizer: same SentencePiece model directly
-                import sentencepiece as spm
-
-                sp = spm.SentencePieceProcessor(model_file=str(d / "spiece.model"))
-                ids_fn = lambda clean: [sp.piece_to_id(f"▁{a}") for a in clean] + [sp.eos_id()]
-                unk = sp.unk_id()
-            model = T5EncoderModel.from_pretrained(str(d)).to(self.device).eval()
-            model = model.half() if self.device.type == "cuda" else model.float()  # training: fp16 on GPU
-            self._t5 = (ids_fn, unk, model)
-        ids_fn, unk, model = self._t5
-        clean = re.sub(r"[UZOB]", "X", seq)
-        ids = ids_fn(clean)
-        if len(ids) != len(seq) + 1 or unk in ids[:-1]:
-            raise RuntimeError(f"ProtT5 tokenization gave {len(ids)} tokens for {len(seq)} residues")
-        ids = torch.tensor(ids, dtype=torch.long)[None].to(self.device)
-        with torch.no_grad():
-            h = model(input_ids=ids, attention_mask=torch.ones_like(ids)).last_hidden_state
-        return h[0, :len(seq)].float().cpu().numpy().astype(np.float16)
 
     def esmif(self, chain_pdb: Path, seq: str) -> np.ndarray:
         """In-process ESM-IF using the fair-esm environment described in scripts/esmif_embed.py."""
@@ -296,8 +253,6 @@ class Predictor:
                 ps.append(torch.sigmoid(m(torch.from_numpy(X).to(self.device)).float()).cpu().numpy().astype(np.float64))
             return np.mean(np.stack(ps), axis=0)
         blocks = {**feats, "ESM": emb["ESM"].astype(np.float16).astype(np.float32)}
-        if "PROTT5" in emb:
-            blocks["PROTT5"] = emb["PROTT5"].astype(np.float16).astype(np.float32)
         if "ESMIF" in emb:
             blocks["ESMIF_EF"] = emb["ESMIF"].astype(np.float16).astype(np.float32)  # hypergraphs: fp16-rounded
         spec = self.manifest["members"][member]["modalities"]
@@ -319,7 +274,7 @@ class Predictor:
         return np.asarray(prob, dtype=np.float64)
 
 
-def predict(sequence: str, binding_type: str, pdb: str, final_model_dir, weights_dir=None, profile: str = "final",
+def predict(sequence: str, binding_type: str, pdb: str, checkpoint_dir, weights_dir=None, profile: str = "release",
             embeddings: dict | None = None, device=None) -> dict:
     """One-call convenience (loads the models every call; servers should keep one ``Predictor``)."""
-    return Predictor(final_model_dir, weights_dir, profile, device).predict(sequence, binding_type, pdb, embeddings)
+    return Predictor(checkpoint_dir, weights_dir, profile, device).predict(sequence, binding_type, pdb, embeddings)

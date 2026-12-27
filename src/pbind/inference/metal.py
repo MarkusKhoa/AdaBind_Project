@@ -1,17 +1,9 @@
-"""Metal-binding inference with the Dev-locked residue model.
+"""Evaluate a metal-binding model trained in a local pipeline workspace.
 
-Default model = the locked result of GEAR_METAL_ONLY_ULTIMATE_V2:
-MLP on ESM + ATOM + CHEM + MULTI2 (1377-d), 5 official-fold models, ensemble = mean.
-
-Default weights = ``<BASE>/final_model/metal/mlp/`` (locked release rerun, bit-identical
-predictions), linked into the backend's layout
-    <BASE>/trained_models/metal_v2_06_final_locked_external/metal_binding/MLP__ESM__Atomic__Chem__MULTI2__fold<k>.pt
-``run_version`` selects another folder (``trained_models/<run_version>/metal_binding/``); a fold missing there is
-trained ONCE with the backend's own ``train_neural`` / ``train_xgboost`` (same config, seed formula and official
-folds) and saved; every later call only loads + predicts.
-
-Thresholds (Dev only): fixed 0.5 and the backend's ``OOF_tuned_threshold`` = F1-optimal threshold on the
-pooled Dev out-of-fold predictions of the same five models.
+The workspace stores five official-fold models and combines their predictions
+by averaging probabilities. This evaluator reports a fixed threshold of 0.5
+and an F1 threshold calculated from pooled development out-of-fold scores.
+Use Predictor for inference from a distributed checkpoint manifest.
 """
 from __future__ import annotations
 
@@ -30,7 +22,6 @@ from ..pipelines.workspace import Workspace
 from ..tasks import metal as M
 from ..utils.cache import PredictionCache, load_json, load_npz_valid, save_json, save_npz, save_table
 from ..utils.torch_utils import free_gpu
-from .final import install_final_models
 
 LABEL = M.LABEL
 DEFAULT_LOCK = M.FINAL_LOCK
@@ -50,7 +41,7 @@ class FoldModel:
 
 # ------------------------------------------------------------------ config
 def locked_config(ws: Workspace) -> dict:
-    """Locked representation/model from the metal v2 decision files (falls back to the known lock)."""
+    """Read the selected metal model configuration from the workspace."""
     root = ws.paths.results / M.RUN_ROOT
     lock = load_json(root / "locked_model.json") or load_json(root / "locked_representation.json") or {}
     out = {**DEFAULT_LOCK, **{k: lock[k] for k in DEFAULT_LOCK if k in lock}}
@@ -164,10 +155,10 @@ def original_run_ensemble(ws: Workspace, rctx, lock: dict, split: str) -> np.nda
 def run_metal_inference(ws: Workspace, split: str = "TestSet300", force_retrain: bool = False,
                         force_predict: bool = False, out_dir: str | Path | None = None,
                         run_version: str | None = None, *, require_checkpoints: bool = False) -> dict:
-    """Ensemble inference of the locked metal model on an external split; writes residue/protein/metric tables.
-    Default weights = ``final_model/metal/mlp`` (the original final model, saved by the Colab T4 rerun); a fold
-    that is missing there is trained once. ``run_version`` selects another set of fold weights
-    (``trained_models/<run_version>/metal_binding/``).
+    """Score an external split with the metal model in the workspace.
+
+    With ``require_checkpoints=True``, all five checkpoints must exist. Otherwise,
+    missing folds are trained in the workspace selected by ``run_version``.
 
     Outputs (``results/METAL_INFERENCE/<representation>/<split>/``):
       residue_predictions.csv.gz  prot_id, residue_index, AA, y_true, prob, prob_fold1..5, pred_at_0.5, pred_at_oof_thr
@@ -176,11 +167,8 @@ def run_metal_inference(ws: Workspace, split: str = "TestSet300", force_retrain:
     """
     if split not in EXTERNAL_SPLITS:
         raise ValueError(f"split must be one of {EXTERNAL_SPLITS} (Dev predictions are the CV out-of-fold ones)")
-    if run_version is None:
-        if force_retrain:
-            raise ValueError("the default weights are final_model/metal/mlp; retrain into another folder with "
-                             "run_version=... (e.g. scripts/train_metal.py)")
-        install_final_models(ws.paths, ["metal"])  # the final weights in final_model/metal/mlp (no training)
+    if run_version is None and force_retrain:
+        raise ValueError("Specify a separate run version when retraining")
     lock = locked_config(ws)
     if run_version:
         lock["run_version"] = run_version

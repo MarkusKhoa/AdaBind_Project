@@ -8,7 +8,7 @@ which is unknown for a new protein):
 * false-positive burden on proteins with *no* annotated residue (every residue returned there is a false alarm).
 
 Everything is a per-protein number first, so protein-level bootstrap and paired differences are plain weighted means
-(same resampling rule as ``scripts/finalize_metrics.py``: ``np.bincount(rng.integers(0, n, n), minlength=n)``).
+(same resampling rule as ``scripts/benchmark_metrics.py``: ``np.bincount(rng.integers(0, n, n), minlength=n)``).
 Only numpy, pandas and scikit-learn are needed.
 """
 from __future__ import annotations

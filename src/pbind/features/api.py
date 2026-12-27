@@ -15,7 +15,7 @@ structure = "esmfold"        ``p.pdb`` = the ESMFold file (standard structure bl
             "exact_chain_a"  ``p.pdb`` = the exact-sequence chain-A copy (nuclear / small blocks)
 
 optional = True keeps the group OUT of the default build: it is only computed when named explicitly
-(``feature_groups=["PROTT5"]``). Use it for blocks that need weights or an environment this package does not
+(``feature_groups=["ESMIF_EF"]``). Use it for blocks that need weights or an environment this package does not
 depend on, so a plain ``precompute_features.py`` never fails on them.
 
 ``legacy_cache`` maps a block to an original cache file under ``<BASE>/cache/<legacy_subdir>/``: either a per-split

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Prepare, fit, and score the locked AdaBind manuscript training profiles."""
+"""Prepare, fit, and score the locked AdaBind benchmark training profiles."""
 from __future__ import annotations
 
 import argparse
@@ -22,9 +22,9 @@ from pbind.training.loop import TrainConfig
 from pbind.utils.cache import save_json, save_npz
 from sklearn.metrics import average_precision_score
 
-from finalize_metrics import score
+from benchmark_metrics import score
 from prepare_release import sha256
-from reproduce_manuscript import load_inputs, load_profile, pooled_development_mcc_threshold, prediction_models
+from evaluate_benchmark import load_inputs, load_profile, pooled_development_mcc_threshold, prediction_models
 from training_inputs import (
     LABELS, SPLITS, TASKS, bank_spec, input_paths, modalities, output_dir, prepare_features, read_bank,
     required_blocks, validate_features,
@@ -142,7 +142,7 @@ def run_training(args, paths, profile):
         bank = read_bank(work, bank_spec(task), frames) if bank_spec(task) else None
         seeds = (args.seed,) if args.seed is not None else SEEDS[task]
         if not set(seeds) <= set(SEEDS[task]):
-            raise ValueError(f"{task}: expected manuscript seed from {SEEDS[task]}")
+            raise ValueError(f"{task}: expected benchmark seed from {SEEDS[task]}")
         epochs = args.epochs or (30 if task == "metal" else 32)
         for seed in seeds:
             for fold in (args.fold,) if args.fold else sorted(folds):

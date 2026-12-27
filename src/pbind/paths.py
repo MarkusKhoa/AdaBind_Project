@@ -1,17 +1,9 @@
-"""Where everything lives.
-
-All inputs, caches and results are addressed relative to ONE project root
-(``BASE``), which by default is the Google Drive folder used by the release artifacts. The Drive layout is kept byte-for-byte so existing caches
-(ESM, structures, NA_*/SM_* features, patch/pocket banks, fold states) are reused.
+"""Resolve dataset paths and locations for local outputs.
 
 Resolution order for BASE:
   1. explicit ``base=`` argument
   2. environment variable ``PBIND_BASE``
-  3. ``<repo>/data`` (local copy downloaded from Drive) if it contains the training CSV
-  4. the first default Drive folder that contains the training CSV
-
-A local mirror (e.g. downloaded from Drive) works the same way. The loader accepts both the historical Drive layout and
-the publication-facing ``zenodo_adabind_data_v1`` layout when ``PBIND_BASE`` points at its root.
+  3. the first available benchmark directory
 """
 from __future__ import annotations
 
@@ -22,11 +14,8 @@ from pathlib import Path
 import pandas as pd
 
 DRIVE_MOUNT = Path("/content/drive")
-REPO_DATA = Path(__file__).resolve().parents[2] / "data"  # <repo>/data, same layout as the Drive root
-DEFAULT_BASES = (
-    Path("/content/drive/MyDrive/Protein-binding-Phi"),
-    Path("/content/drive/MyDrive/Protein-binding"),
-)
+REPO_DATA = Path(__file__).resolve().parents[2] / "data"
+RELEASE_DATA = REPO_DATA / "release" / "benchmark_data"
 
 TRAIN_CSV_REL = "data/development_set/full_grouped_train_binding_sites_df.csv"
 TEST300_CSV_REL = "data/development_set/full_grouped_test_binding_sites_df.csv"
@@ -87,11 +76,6 @@ class Paths:
         return self.base / "cache"
 
     @property
-    def final_model(self) -> Path:
-        """The three final models (the only physical copy of their weights); see ``pbind.inference.final``."""
-        return self.base / "final_model"
-
-    @property
     def feature_store(self) -> Path:
         """<BASE>/feature_store, or $PBIND_FEATURE_STORE (e.g. /content/feature_store: fast local disk on Colab)."""
         return Path(os.environ.get("PBIND_FEATURE_STORE") or self.base / "feature_store")
@@ -119,8 +103,8 @@ class Paths:
         return p
 
     def siblings(self) -> list[Path]:
-        """Other default project roots that exist (optional repositories or backends may be located there)."""
-        return [b for b in DEFAULT_BASES if b != self.base and b.exists()]
+        """Other local dataset roots that may hold optional repositories or backends."""
+        return [b for b in (RELEASE_DATA, REPO_DATA) if b != self.base and b.is_dir()]
 
 
 def mount_drive(force_remount: bool = False) -> bool:
@@ -139,15 +123,15 @@ def resolve_paths(base: str | Path | None = None, local: str | Path | None = Non
     if base is None:
         base = next(
             (
-                b for b in (REPO_DATA, *DEFAULT_BASES)
+                b for b in (RELEASE_DATA, REPO_DATA)
                 if (b / TRAIN_CSV_REL).exists() or (b / RELEASE_TRAIN_CSV_REL).exists()
             ),
             None,
         )
     if base is None:
         raise FileNotFoundError(
-            f"Project root not found. Put the Drive files under {REPO_DATA}, mount Drive "
-            "(pbind.paths.mount_drive()), or set PBIND_BASE / pass base= to a folder containing " + TRAIN_CSV_REL
+            f"Benchmark directory not found. Extract the benchmark dataset to {RELEASE_DATA} "
+            "or set PBIND_BASE / pass base= to the extracted dataset directory."
         )
     base = Path(base)
 

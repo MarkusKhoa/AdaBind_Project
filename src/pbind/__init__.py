@@ -17,8 +17,7 @@ evaluation/            metrics, thresholds, ensembles, Dev-only selection rules
 reporting/             baselines, prediction export, paper-ready report, manifests
 tasks/                 TaskSpec per binding type (grids, names, hyper-parameters)
 pipelines/             public pipeline stages for training, evaluation and inference
-inference/             frozen final models: final.py (final_model/ layout, profiles, thresholds),
-                       predictor.py (single-protein API, exposed lazily as ``pbind.Predictor``)
+inference/             single-protein checkpoint prediction (exposed as ``pbind.Predictor``)
 """
 
 __version__ = "0.1.0"

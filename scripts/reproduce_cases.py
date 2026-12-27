@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Re-score structure-mapped case contacts at the manuscript inspection budgets."""
+"""Re-score structure-mapped case contacts at the benchmark inspection budgets."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
 
-from reproduce_manuscript import load_inputs, load_profile, prediction_models
+from evaluate_benchmark import load_inputs, load_profile, prediction_models
 
 
 def main() -> int:

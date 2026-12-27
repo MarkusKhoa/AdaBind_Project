@@ -1,4 +1,4 @@
-"""Assemble and validate the inputs used by the manuscript training profiles."""
+"""Assemble and validate the inputs used by the benchmark training profiles."""
 from __future__ import annotations
 
 import hashlib
@@ -35,7 +35,7 @@ INPUTS = "training_inputs.json"
 
 
 def input_paths(base: Path, work: Path) -> Paths:
-    raw = base if (base / "labels").is_dir() else base / "zenodo_adabind_data_v1"
+    raw = base if (base / "labels").is_dir() else base / "benchmark_data"
     return Paths(raw.resolve(), work.resolve())
 
 
@@ -44,7 +44,7 @@ def output_dir(path: Path, target: Path) -> Path:
     path, target = path.resolve(), target.absolute()
     resolved = target.resolve()
     if (not resolved.is_relative_to(path) or target != resolved
-            or any(part in {"final_model", "trained_models", ".git"} for part in resolved.parts)
+            or any(part in {"checkpoints", "final_model", "trained_models", ".git"} for part in resolved.parts)
             or resolved.is_relative_to(Path("/content/drive"))):
         raise ValueError(f"Use a separate local output directory: {target}")
     return resolved
@@ -73,7 +73,7 @@ def bank_spec(task):
 def release_frames(paths: Paths, profile: dict):
     for name, digest in profile["inputs"].items():
         if name.startswith(("labels/", "folds/")) and sha256(paths.base / name) != digest:
-            raise ValueError(f"{name}: input differs from the manuscript")
+            raise ValueError(f"{name}: input differs from the benchmark")
     folds = load_official_folds(find_fold_dir(paths, clone=False))
     ids = official_order(folds)
     frames = dict(zip(SPLITS, backend_frames(paths, ids).values()))

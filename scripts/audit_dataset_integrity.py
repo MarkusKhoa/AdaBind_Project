@@ -86,7 +86,7 @@ def audit(root: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, required=True, help="Extracted zenodo_adabind_data_v1 directory")
+    parser.add_argument("--root", type=Path, required=True, help="Extracted benchmark_data directory")
     parser.add_argument("--json", type=Path, help="Optional JSON report path")
     args = parser.parse_args()
     report = audit(args.root)

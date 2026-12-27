@@ -30,7 +30,7 @@ def fake_base(tmp_path_factory):
     constants.SPLIT_SIZES.update(SIZES)  # same dict object is imported everywhere
     from test_smoke import fake_pdb, rand_seq
 
-    base = tmp_path_factory.mktemp("drive") / "Protein-binding-Phi"
+    base = tmp_path_factory.mktemp("drive") / "benchmark"
     local = tmp_path_factory.mktemp("content")
     rng = np.random.default_rng(3)
     (base / "esmFold_pdb_files").mkdir(parents=True)
@@ -91,6 +91,6 @@ def tiny_esm(tmp_path_factory):
 def private_base(fake_base, tmp_path_factory, name):
     """Private copy of the fake Drive root (raw inputs only), so caches don't leak between test modules."""
     base, _ = fake_base
-    dst = tmp_path_factory.mktemp(name) / "Protein-binding-Phi"
+    dst = tmp_path_factory.mktemp(name) / "benchmark"
     shutil.copytree(base, dst, ignore=shutil.ignore_patterns("cache", "results", "trained_models", "GEAR_*"))
     return dst, tmp_path_factory.mktemp(name + "_local")

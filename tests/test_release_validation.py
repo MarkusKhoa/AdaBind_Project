@@ -1,4 +1,5 @@
 """Regression tests for release extraction and strict validation."""
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -63,12 +64,12 @@ def test_strict_does_not_accept_empty_release(tmp_path):
                              "--base", str(tmp_path), "--strict"], capture_output=True, text=True)
     assert result.returncode == 1
     assert "ready" not in result.stdout
-    assert "manuscript: incomplete" in result.stdout
+    assert "benchmark: incomplete" in result.stdout
 
 
 def test_reordered_residues_are_rejected(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from reproduce_manuscript import validate_split
+    from evaluate_benchmark import validate_split
 
     official = pd.DataFrame({"prot_id": ["A"], "sequence": ["AC"]})
     frozen = pd.DataFrame({"prot_id": ["A", "A"], "resid": [2, 1], "aa": list("CA")})
@@ -79,7 +80,7 @@ def test_reordered_residues_are_rejected(monkeypatch):
 def test_manifest_inference_requires_checkpoint_files(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     from check_release import checkpoint_inputs
-    from reproduce_manuscript import load_profile
+    from evaluate_benchmark import load_profile
 
     (tmp_path / "manifest.json").write_text("{}")
     with pytest.raises(ValueError, match="missing, empty"):
@@ -88,7 +89,7 @@ def test_manifest_inference_requires_checkpoint_files(tmp_path, monkeypatch):
 
 def test_metal_and_p2rank_thresholds_match_development_mcc(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from reproduce_manuscript import pooled_development_mcc_threshold, validate_development_thresholds
+    from evaluate_benchmark import pooled_development_mcc_threshold, validate_development_thresholds
 
     dev = pd.DataFrame({
         "y_metal_binding": [0, 0, 1, 1],
@@ -148,14 +149,27 @@ def test_training_predictions_align_by_protein(monkeypatch):
         align_scores(table, np.array(["a", "a"]), np.array([.9, .2, .5]))
 
 
-def test_fold_writes_require_real_local_output_paths(tmp_path, monkeypatch):
+@pytest.mark.parametrize("checkpoint_dir", ["checkpoints", "final_model"])
+def test_fold_writes_require_real_local_output_paths(tmp_path, monkeypatch, checkpoint_dir):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     from training_inputs import output_dir
 
     path = tmp_path / "outputs"
     path.mkdir()
-    stable = tmp_path / "final_model"
+    stable = tmp_path / checkpoint_dir
+    with pytest.raises(ValueError, match="separate local output"):
+        output_dir(tmp_path, stable / "fold1.pt")
     stable.mkdir()
     (path / "fold1").symlink_to(stable)
     with pytest.raises(ValueError, match="separate local output"):
         output_dir(path, path / "fold1" / "checkpoint.pt")
+
+
+def test_single_protein_uses_release_profile(tmp_path, monkeypatch):
+    from pbind.inference.predictor import Predictor, predict
+
+    metadata = {"profiles": {"release": {"metal": {"embeddings": ["ESM", "ESMIF"]}}}}
+    (tmp_path / "manifest.json").write_text(json.dumps(metadata))
+    assert Predictor(tmp_path, device="cpu").needs("metal") == ("ESM", "ESMIF")
+    monkeypatch.setattr(Predictor, "predict", lambda self, *args: self.profile)
+    assert predict("A" * 40, "metal", "query.pdb", tmp_path, device="cpu") == "release"

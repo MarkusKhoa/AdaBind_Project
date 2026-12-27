@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Score the frozen AdaBind manuscript predictions against the benchmark labels."""
+"""Score the frozen AdaBind benchmark predictions against the benchmark labels."""
 from __future__ import annotations
 
 import argparse
@@ -17,10 +17,10 @@ from pbind.evaluation.localisation import protein_resamples
 from pbind.evaluation.thresholds import optimize_thresholds_exact
 
 from audit_dataset_integrity import load_tables
-from finalize_metrics import SPLITS, TESTS, curves_and_counts, per_protein, protein_counts, protein_means, score
+from benchmark_metrics import SPLITS, TESTS, curves_and_counts, per_protein, protein_counts, protein_means, score
 from prepare_release import ROOT, sha256
 
-PROFILE = ROOT / "manuscript_profile.json"
+PROFILE = ROOT / "benchmark_profile.json"
 LABELS = ("metal_binding", "small_binding", "nuclear_binding")
 PHOTOSYSTEM = {"Q32904", "E1C9L3", "P17227"}
 TEST_SEQUENCE_DUPLICATES = {"P62801", "P62805", "P84233"}
@@ -29,8 +29,8 @@ MCC_THRESHOLD_GRID = np.linspace(0.1, 0.99, 100)
 
 def load_profile() -> dict:
     profile = json.loads(PROFILE.read_text(encoding="utf-8"))
-    if profile.get("version") != 1:
-        raise ValueError("Unsupported manuscript profile version")
+    if profile.get("schema_version") != 1:
+        raise ValueError("Unsupported benchmark profile version")
     return profile
 
 
@@ -67,7 +67,7 @@ def validate_split(frame: pd.DataFrame, official: pd.DataFrame, kinds: pd.Series
 
 
 def pooled_development_mcc_threshold(labels, probabilities) -> float:
-    """Maximize pooled residue-level MCC on the manuscript grid."""
+    """Maximize pooled residue-level MCC on the benchmark grid."""
     order = np.argsort(probabilities, kind="stable")
     sorted_p = np.asarray(probabilities)[order]
     positives = np.r_[0, np.cumsum(np.asarray(labels)[order])]
@@ -100,7 +100,7 @@ def validate_development_thresholds(frame: pd.DataFrame, profile: dict) -> None:
 def load_inputs(root: Path, profile: dict) -> dict[str, pd.DataFrame]:
     for file, checksum in profile["inputs"].items():
         if sha256(root / file) != checksum:
-            raise ValueError(f"{root / file}: SHA-256 differs from the manuscript manifest")
+            raise ValueError(f"{root / file}: SHA-256 differs from the benchmark manifest")
     official = load_tables(root)
     kinds = pd.read_csv(root / "labels/dna_rna_kinds.csv", dtype=str).set_index("prot_id").kind
     folds = pd.read_csv(root / "folds/dev_folds.csv", dtype={"prot_id": str}).set_index("prot_id").fold
@@ -290,7 +290,7 @@ def evaluate(inputs: dict, profile: dict, out: Path, bootstrap: int, *, figures=
             bootstrap == profile["bootstrap"]["replicates"] and abs(row.sd - sd) > 0.00050001
         ):
             mismatches.append(f"{row.scope}/{row.task}/{row.method}/{row.metric}: "
-                              f"{row.value:.3f} ± {row.sd:.3f}, manuscript {expected:.3f} ± {sd:.3f}")
+                              f"{row.value:.3f} ± {row.sd:.3f}, benchmark {expected:.3f} ± {sd:.3f}")
     out.mkdir(parents=True, exist_ok=True)
     files = {"benchmark_metrics": metrics, "paired_auprc": pd.DataFrame(all_deltas),
              "curves": pd.DataFrame(all_curves), "per_protein": pd.concat(all_proteins, ignore_index=True),
@@ -306,19 +306,19 @@ def evaluate(inputs: dict, profile: dict, out: Path, bootstrap: int, *, figures=
     for name, table in files.items():
         table.to_csv(out / f"{name}.csv", index=False)
     if figures:
-        from plot_manuscript import plot, plot_case_scores
+        from plot_benchmark import plot, plot_case_scores
 
         plot(files["curves"], files["per_protein"], out)
         plot_case_scores(inputs["TestSetNew46"], profile["profiles"]["small"]["threshold"], out)
     if mismatches:
-        raise ValueError("Manuscript table discrepancies:\n" + "\n".join(mismatches))
+        raise ValueError("Benchmark table discrepancies:\n" + "\n".join(mismatches))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, required=True, help="extracted benchmark directory")
-    parser.add_argument("--out", type=Path, default=Path("results/manuscript"))
-    parser.add_argument("--boot", type=int, help="bootstrap draws (default: manuscript count)")
+    parser.add_argument("--out", type=Path, default=Path("results/benchmark"))
+    parser.add_argument("--boot", type=int, help="bootstrap draws (default: benchmark count)")
     parser.add_argument("--no-figures", action="store_true")
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     args = parser.parse_args()

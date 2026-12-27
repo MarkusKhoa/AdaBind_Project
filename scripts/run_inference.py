@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run the verified AdaBind manuscript checkpoint example."""
+"""Reproduce residue predictions for the example shipped with the checkpoint archive."""
 from __future__ import annotations
 
 import argparse
@@ -11,23 +11,25 @@ import numpy as np
 from pbind import Predictor
 
 from check_release import checkpoint_inputs
-from reproduce_manuscript import load_profile
+from evaluate_benchmark import load_profile
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, required=True, help="extracted final_model directory")
-    parser.add_argument("--task", default="metal")
+    parser.add_argument("--base", type=Path, required=True, help="extracted checkpoints directory")
+    parser.add_argument("--task", help="task to run (default: the task supplied with the example)")
     args = parser.parse_args()
     profile = load_profile()
-    if not profile["profiles"].get(args.task, {}).get("checkpoint_inference"):
-        parser.error(f"No verified checkpoint for {args.task!r}. Reproduce it from frozen predictions.")
+    available = [task for task, config in profile["profiles"].items() if config.get("checkpoint_inference")]
+    task = args.task or (available[0] if len(available) == 1 else None)
+    if task not in available:
+        parser.error(f"Available checkpoint tasks: {', '.join(available)}")
     checkpoint_inputs(args.base, profile)
     assets = args.base / "example"
     sample = json.loads((assets / "input.json").read_text(encoding="utf-8"))
     with np.load(assets / "embeddings.npz", allow_pickle=False) as saved:
-        predictor = Predictor(args.base, profile="manuscript", device="cpu")
-        predictions = predictor.predict(sample["sequence"], args.task, assets / "structure.pdb",
+        predictor = Predictor(args.base, device="cpu")
+        predictions = predictor.predict(sample["sequence"], task, assets / "structure.pdb",
                                         embeddings=dict(saved), return_pdb=False)
     reference = np.load(assets / "reference.npy", allow_pickle=False)
     pipeline = np.load(assets / "pipeline_reference.npy", allow_pickle=False)

@@ -27,6 +27,8 @@ authors:
     family-names: Pham
   - given-names: Huong-Giang
     family-names: Le
+  - given-names: Quang-Anh
+    family-names: "N. D."
   - given-names: "Hoang Dang Khoa"
     family-names: Ta
   - given-names: "Vu Duc"
@@ -37,15 +39,3 @@ authors:
     family-names: Kha
   - given-names: Kuei-Hung
     family-names: Lai
-preferred-citation:
-  type: software
-  title: "AdaBind: Adaptive residue chemical and structural representations for protein binding site prediction"
-  authors:
-    - given-names: "Khoa D."
-      family-names: Pham
-    - given-names: Phi
-      family-names: Pham-Van-Hoang
-    - given-names: Kieng-Quan
-      family-names: Huynh
-  version: "0.1.0"
-  repository-code: "https://github.com/MarkusKhoa/AdaBind_Project"

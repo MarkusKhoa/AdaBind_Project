@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "schema_version": 1,
   "bootstrap": {
     "replicates": 10000,
     "seed": 2026
@@ -996,14 +996,14 @@
     "example/pipeline_reference.npy": "a68c8edfc5f661a6d98beb2af37080bcad2fdee7ba3a195484b2cdaae4bc0bc5",
     "example/reference.npy": "bfc38f279ab77f0f233467c83c75d734f265260bb0399b30359a2c243d42a4de",
     "example/structure.pdb": "78176df93986a9fef4c73f465dfe0ec96de7cd1daf50a5988e52ec905e333bac",
-    "manifest.json": "fd9a8f3b7562e02f45bac10ac2dfad12d51c375f8c2b89d9a87f52ccfaabe508",
+    "manifest.json": "dd4d1ee525aefc0d2e3a7bfabcd50d74deb23a29ac6eb8e8dab18e61a90956a2",
     "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold1.pt": "a3c696a316a18f12d6ff69aa77dab98424d415af28f5fd717e59b00e8f7c3ed3",
     "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold2.pt": "cb144204050665c7ae07e23e67d0620ba3cd260609fe705418ab1365b6b6dec0",
     "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold3.pt": "2e0e71e5d1d2905761d675c8a0b55da12328a426790b3b17c54416aa041347dd",
     "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold4.pt": "ed14958accf36723c263e32dc0a022f7005d2341f15373fef9aa50e0568e6e6c",
     "metal/mlp_esmif/MLP__ESM__Atomic__Chem__MULTI2__ESMIF__fold5.pt": "4b68e74c82727c57042b6ac62c7f7cbbe301772bf1b05ae67f9d6b026bf83d8a"
   },
-  "description": "AdaBind manuscript benchmark with a shared development MCC criterion",
+  "description": "AdaBind benchmark profiles and reference metrics.",
   "dna_rna_predictions_sha256": {
     "dna": "a39a7fdd1aa3578bd58a3b96b40b625724004e33a6041656b3cf7af06d7a53ad",
     "rna": "36a5e9d4e6c84be9d4db8395d7d5e1e9f5ae6de6bd5ca198944d48d3c8c0456b"
@@ -1012,6 +1012,5 @@
     "decision_threshold": "100 equally spaced thresholds from 0.10 to 0.99; maximum pooled MCC on development predictions",
     "metal_oof_source_sha256": "63846d7873f5c325afab8efedb63693e7e58f41765a98791a735316481ccf366"
   },
-  "benchmark_release": "benchmark-v3",
-  "manuscript_commit": "e70852e1e2dcdad78e38f12e4429fbb2455e6b4a"
+  "release_version": "0.1.0"
 }

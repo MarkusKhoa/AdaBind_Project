@@ -1,21 +1,9 @@
-"""ESM-IF1 encoder embeddings on the ESMFold chain-A structures used by the augmented profiles.
+"""ESM-IF1 embeddings computed from exact-sequence ESMFold chains.
 
-NOTE — there are two different ESM-IF caches in this project, and they are not interchangeable:
-
-    ESMIF      <BASE>/cache/{gear_metal_v3,nuclear_ultimate_v1}/esmif_v1/<split>/esm_if/<pid>.npy
-               float32, attached by the backend cache adapter; used by the metal screens.
-    ESMIF_EF   <BASE>/cache/gear_metal_v3/esmif_esmfold_v1/<split>/esm_if/<pid>.npy
-               float16, the block used by the augmented nuclear and small profiles. "EF" = the ESMFold chain-A
-               structures, which is what this module builds.
-
-Fed to the trained models as float32 after the float16 round-trip (``inference/final.py`` "dtype_notes").
-
-Computing it needs the fair-esm environment described in ``scripts/esmif_embed.py`` (python 3.10,
-torch 2.4.1, fair-esm 2.0.0, biotite 0.41.2, torch-scatter, torch-geometric), which is deliberately NOT a
-dependency of this package. In the normal environment the block is imported from the cache above; if it is
-missing, build it in the ESM-IF environment with ``scripts/esmif_embed.py`` and drop the .npy files in.
-
-Weights: ``<repo>/model_weights/esm_if1/esm_if1_gvp4_t16_142M_UR50.pt`` (or ``PBIND_ESMIF_WEIGHTS``).
+The metal predictor uses float32 embeddings (ESMIF). The hypergraph
+predictors use embeddings stored in float16 and read as float32 (ESMIF_EF).
+The training archive supplies both. Feature generation requires fair-esm and
+optionally reads the local checkpoint path from PBIND_ESMIF_WEIGHTS.
 """
 from __future__ import annotations
 

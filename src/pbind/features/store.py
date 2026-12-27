@@ -30,7 +30,7 @@ import pandas as pd
 from ..constants import ALL_LABELS
 from ..data.structures import resolve_predicted_pdb
 from ..utils.cache import load_json, load_pickle_dict, save_json, save_npy, save_npz, save_table
-from . import base_structure, coordination, esm, esmif, mechanistic, prott5  # noqa: F401  (register the groups)
+from . import base_structure, coordination, esm, esmif, mechanistic  # noqa: F401  (register the groups)
 from .api import FEATURE_GROUPS, BuildOptions, FeatureGroup, Protein, all_blocks, group_of
 
 STORE_VERSION = 1

@@ -13,7 +13,7 @@ import pandas as pd
 
 from audit_dataset_integrity import load_tables
 from prepare_release import ROOT, sha256
-from reproduce_manuscript import LABELS, load_inputs, load_profile
+from evaluate_benchmark import LABELS, load_inputs, load_profile
 from training_inputs import TASKS, input_paths, validate_features
 
 
@@ -44,7 +44,7 @@ def raw_inputs(root: Path, profile: dict) -> None:
             if split == "DevSet1010" and row.prot_id in profile["development_exclusions"]:
                 continue
             pdb = root / "structures/esmfold" / f"{row.prot_id}.pdb"
-            exact = root.parent / "shared_exact_pdb_v1" / split / f"{row.prot_id}.pdb"
+            exact = root.parent / "exact_structures" / split / f"{row.prot_id}.pdb"
             for path in (pdb, exact):
                 if path.is_file():
                     with path.open("rb") as stream:
@@ -61,18 +61,18 @@ def checkpoint_inputs(root: Path, profile: dict) -> None:
     for file, digest in entries.items():
         path = root / file
         if not path.is_file() or not path.stat().st_size or sha256(path) != digest:
-            raise ValueError(f"{path}: missing, empty or SHA-256 differs from the manuscript manifest")
+            raise ValueError(f"{path}: missing, empty or SHA-256 differs from the benchmark manifest")
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    models = manifest["profiles"]["manuscript"]
+    models = manifest["profiles"]["release"]
     tasks = {task for task, config in profile["profiles"].items() if config["checkpoint_inference"]}
     if not tasks or set(models) != tasks:
-        raise ValueError("Checkpoint manifest and manuscript inference tasks disagree")
+        raise ValueError("Checkpoint manifest and benchmark inference tasks disagree")
     for task, model in models.items():
         config = profile["profiles"][task]
         if model["threshold"] != config["threshold"]:
-            raise ValueError(f"{task}: checkpoint threshold differs from the manuscript threshold")
+            raise ValueError(f"{task}: checkpoint threshold differs from the benchmark threshold")
         if config.get("threshold_selection") and model.get("threshold_rule") != config["threshold_selection"]:
-            raise ValueError(f"{task}: checkpoint threshold rule differs from the manuscript rule")
+            raise ValueError(f"{task}: checkpoint threshold rule differs from the benchmark rule")
         if not model["terms"]:
             raise ValueError(f"{task}: no checkpoint members")
         for term in model["terms"]:
@@ -91,18 +91,18 @@ def training_inputs(root: Path, profile: dict, bundle: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=Path(os.environ.get("PBIND_BASE", ROOT / "data")))
-    parser.add_argument("--tier", choices=("raw", "manuscript", "inference", "training"),
+    parser.add_argument("--tier", choices=("raw", "benchmark", "inference", "training"),
                         help="which tier to inspect (omit to show all tiers)")
     parser.add_argument("--strict", action="store_true", help="return a nonzero status for an incomplete tier")
     parser.add_argument("--training-bundle", type=Path, help="training bundle (default: <base>/training_bundle)")
     args = parser.parse_args()
     base = args.base
     profile = load_profile()
-    raw = base if (base / "labels").is_dir() else base / "zenodo_adabind_data_v1"
+    raw = base if (base / "labels").is_dir() else base / "benchmark_data"
     benchmark = base if (base / "TestSet300.csv.gz").is_file() else base / "benchmark"
-    checkpoint = base if (base / "example/input.json").is_file() else base / "final_model"
+    checkpoint = base if (base / "example/input.json").is_file() else base / "checkpoints"
     bundle = args.training_bundle or base / "training_bundle"
-    checks = {"raw": (raw_inputs, raw), "manuscript": (load_inputs, benchmark),
+    checks = {"raw": (raw_inputs, raw), "benchmark": (load_inputs, benchmark),
               "inference": (checkpoint_inputs, checkpoint), "training": (lambda path, p: training_inputs(path, p, bundle), raw)}
     status = {}
     for tier in ((args.tier,) if args.tier else checks):
@@ -115,7 +115,7 @@ def main() -> int:
         else:
             print(f"{tier}: ready")
             status[tier] = True
-    return int(args.strict and not status[args.tier or "manuscript"])
+    return int(args.strict and not status[args.tier or "benchmark"])
 
 
 if __name__ == "__main__":

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -17,22 +16,15 @@ def main() -> int:
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     distribution = json.loads((root / "release_artifacts.json").read_text(encoding="utf-8"))
-    profile = json.loads((root / "manuscript_profile.json").read_text(encoding="utf-8"))
+    profile = json.loads((root / "benchmark_profile.json").read_text(encoding="utf-8"))
     manifest = {
-        "created_utc": datetime.now(timezone.utc).isoformat(),
-        "manuscript_reference_commit": profile["manuscript_commit"],
-        "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
-        "zenodo_record": distribution["zenodo_record"],
-        "zenodo_record_status": distribution["zenodo_record_status"],
-        "manifest_sha256": {name: sha256(root / name) for name in ("release_artifacts.json", "manuscript_profile.json")},
-        "artifacts": distribution["artifacts"],
-        "reproduction_status": {
-            "manuscript": "frozen predictions and official benchmark labels",
-            "checkpoint_inference": [task for task, config in profile["profiles"].items()
-                                     if config["checkpoint_inference"]],
-            "training": ("versioned training inputs available" if "training_inputs" in distribution["artifacts"]
-                         else "full training reproduction pending"),
-        },
+        "release_version": distribution["release_version"],
+        "source_repository": distribution["source_repository"],
+        "manifest_sha256": {name: sha256(root / name) for name in ("release_artifacts.json", "benchmark_profile.json")},
+        "inference_example_tasks": [task for task, config in profile["profiles"].items()
+                                    if config["checkpoint_inference"]],
+        "checkpoint_replay_tasks": list(profile["profiles"]) if "trained_models" in distribution["artifacts"] else [],
+        "tiers": list(distribution["tiers"]),
     }
     output = args.output if args.output.is_absolute() else root / args.output
     output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

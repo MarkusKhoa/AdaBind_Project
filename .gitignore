@@ -16,6 +16,7 @@ overleaf/
 /foundation_models/
 /model_weights/
 /final_model/
+/checkpoints/
 /trained_models/
 *.pt
 *.pth
@@ -27,8 +28,9 @@ overleaf/
 *.hdf5
 
 # ------------------------------------------------------------------ data, caches, results
-# The project root (data/ by default, or wherever PBIND_BASE points) mirrors the Drive layout.
+# Downloaded datasets and generated results
 /data/
+/downloads/
 data_root/
 /feature_store/
 /cache/
@@ -60,9 +62,7 @@ src/pbind/data/*/
 *.gz
 *.bz2
 *.7z
-# ------------------------------------------------------------------ manuscript working files
-# Local manuscript working tree
-overleaf/
-overleaf_git_token.txt
+# ------------------------------------------------------------------ local writing workspace
+*_git_token.txt
 archive/
 submission/

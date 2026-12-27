@@ -153,7 +153,7 @@ def _prepare(manifest, tier, source, destination, stack, *, check_only, force):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=ROOT / "release_artifacts.json")
-    parser.add_argument("--tier", choices=("raw", "manuscript", "inference", "training"), required=True)
+    parser.add_argument("--tier", choices=("raw", "benchmark", "inference", "training", "trained-models"), required=True)
     parser.add_argument("--source", type=Path, required=True, help="directory containing downloaded archives")
     parser.add_argument("--destination", type=Path, required=True)
     parser.add_argument("--check-only", action="store_true", help="verify hashes and extraction roots")

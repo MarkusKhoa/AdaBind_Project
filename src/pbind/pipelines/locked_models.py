@@ -1,4 +1,4 @@
-"""Multi-scale model evaluation, locked probability profiles and paper-ready reports."""
+"""Evaluate a single-scale and multi-scale hypergraph in a workspace."""
 from __future__ import annotations
 
 import numpy as np
@@ -116,12 +116,7 @@ def paper_report(ws: Workspace, force_predictions: bool = False) -> dict:
 
 
 def final_models(ws: Workspace, force: bool = False) -> dict:
-    """Install the final model checkpoints and generate the locked ensemble report.
-    The original fold checkpoints in ``final_model/<task>/{v1,ms}`` are linked into the pipeline folders and reused
-    instead of trained, so the Dev OOF numbers are the original ones."""
-    from ..inference.final import install_final_models
-
-    install_final_models(ws.paths, [ws.task.name])
+    """Evaluate the workspace hypergraphs, reusing compatible local fold states."""
     hypergraph_screen(ws, names=[ws.task.core_hypergraph], force=force)
     multiscale_screen(ws, force=force)
     out = paper_report(ws)

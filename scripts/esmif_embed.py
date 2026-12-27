@@ -5,13 +5,9 @@ run it in the ESM-IF environment (python 3.10, torch 2.4.1, fair-esm 2.0.0, biot
 torch-geometric 2.6.1).
 
     python esmif_embed.py --pdb query.pdb --sequence MKT... --out query.ESMIF.npy
-    python esmif_embed.py --golden-dir golden_set --out-dir my_embeddings     # -> <prot_id>.ESMIF.npy for
-                                                                             #    verify_installation.py --embeddings-dir
 Weights: --weights <model_weights>/esm_if1/esm_if1_gvp4_t16_142M_UR50.pt (or the file in ~/.cache/torch/hub/checkpoints/).
 """
 import argparse
-import json
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -47,25 +43,15 @@ def embed(model, alphabet, device, pdb, seq) -> np.ndarray:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--pdb")
-    ap.add_argument("--sequence")
-    ap.add_argument("--out")
-    ap.add_argument("--golden-dir")
-    ap.add_argument("--out-dir")
+    ap.add_argument("--pdb", required=True)
+    ap.add_argument("--sequence", required=True)
+    ap.add_argument("--out", required=True)
     ap.add_argument("--weights")
     ap.add_argument("--device")
     a = ap.parse_args()
     model, alphabet, device = load(a.weights, a.device)
-    if a.golden_dir:
-        out = Path(a.out_dir or "golden_embeddings")
-        out.mkdir(parents=True, exist_ok=True)
-        for e in json.loads((Path(a.golden_dir) / "index.json").read_text())["proteins"]:
-            arr = embed(model, alphabet, device, Path(a.golden_dir) / f"{e['prot_id']}.pdb", e["sequence"])
-            np.save(out / f"{e['prot_id']}.ESMIF.npy", arr)
-            print(e["prot_id"], arr.shape)
-    else:
-        np.save(a.out, embed(model, alphabet, device, a.pdb, a.sequence))
-        print("saved", a.out)
+    np.save(a.out, embed(model, alphabet, device, a.pdb, a.sequence))
+    print("saved", a.out)
 
 
 if __name__ == "__main__":

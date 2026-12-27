@@ -6,9 +6,8 @@ all feature screens (``run_dev_cv_only`` / ``run_grid``), graph and historical
 KAN experiments. pbind never re-implements those; it loads the backend from
 Drive and talks to its stores through the helpers below.
 
-Two backend copies exist on Drive:
-  * ``GEAR_ULTIMATE``                — metal release lineage (v1.0.0)
-  * ``GEAR_ULTIMATE_OTHER_BINDINGS`` — adds ``label_column`` (nuclear / small)
+The adapter accepts either backend directory layout. Multi-ligand workspaces
+require the backend to accept a ``label_column`` argument.
 """
 from __future__ import annotations
 
