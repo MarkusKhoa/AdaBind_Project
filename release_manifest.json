@@ -1,22 +1,24 @@
 {
-  "created_utc": "2026-12-27T02:08:31.746193+00:00",
+  "created_utc": "2026-12-27T03:35:10.559258+00:00",
   "manuscript_reference_commit": "fbebbf95ad59f5e68849e7c681b122cbae5696fd",
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "zenodo_record": "https://zenodo.org/records/25557921",
   "zenodo_record_status": "verified",
   "manifest_sha256": {
-    "release_artifacts.json": "d98f0f3efbf1bb0a916c8c518aa7d9f93b82caae1ff1d994c423747d1cf956f8",
+    "release_artifacts.json": "d2701ce47dbabe9463d23d5f69455d059b9ca9d3cf1587e3b012f0955ce289fb",
     "manuscript_profile.json": "c5cc0de02741f6c965d8ed6272fb7e4894c156ba7d634922a87a5a1bdb5fc4fe"
   },
   "artifacts": {
     "manuscript_benchmark": {
       "filename": "adabind_manuscript_benchmark_v3.zip",
+      "drive_file_id": "1-mgkypfL5LR9xu3iBqeT-eQ2ukqENknA",
       "sha256": "eed1569028a4397d9c63a012144035a8a2b59eb19dd8d5138f4a7266603913ed",
       "root": "benchmark",
       "download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/benchmark-v3/adabind_manuscript_benchmark_v3.zip"
     },
     "metal_checkpoints": {
       "filename": "adabind_metal_checkpoints_v2.zip",
+      "drive_file_id": "1DXRVU65POZjJgWr8iskib_NLhrzvjk5i",
       "sha256": "a52998621868eaad423b5b27806ccb8892787be8eba2e6c98ae8d0141a521957",
       "root": "final_model",
       "download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/benchmark-v3/adabind_metal_checkpoints_v2.zip"

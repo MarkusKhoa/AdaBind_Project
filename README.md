@@ -23,6 +23,8 @@ mkdir -p downloads
 
 Save the archives for the steps you want to run in `downloads/`. The preparation command checks each archive
 against its SHA-256 in [`release_artifacts.json`](release_artifacts.json).
+The [Google Drive mirror for benchmark-v3](https://drive.google.com/drive/folders/1TeWMPAtsaydiUexxCRe_WHp3CDk98-fC)
+contains the same two versioned archives, their extracted trees and the benchmark reports.
 
 | Step | Archive | Contents |
 | --- | --- | --- |
@@ -85,10 +87,11 @@ python scripts/check_release.py --strict --tier raw --base data/release
 
 The Zenodo tarball is the input to this check. It includes the official fold assignments and documents the
 four development entries excluded from the model runs because a matching structure was unavailable.
-Additional training inputs are listed in [`release_artifacts.json`](release_artifacts.json) and in the
-[AdaBind Drive folder](https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW).
-The full training recipe is pending. For the separate ESM-IF1 embedding workflow, see the environment
-versions and example commands in [`scripts/esmif_embed.py`](scripts/esmif_embed.py).
+Additional inputs, including exact-chain PDBs and links to historical caches and foundation-model weights,
+are indexed in [`release_artifacts.json`](release_artifacts.json) and the
+[AdaBind Drive source folder](https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW).
+The full training recipe and a complete precomputed feature store are pending. For the ESM-IF1 embedding
+workflow, see the environment versions and example commands in [`scripts/esmif_embed.py`](scripts/esmif_embed.py).
 
 ## Repository
 

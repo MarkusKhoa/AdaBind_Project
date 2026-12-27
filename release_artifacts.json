@@ -3,15 +3,18 @@
   "zenodo_record": "https://zenodo.org/records/25557921",
   "zenodo_record_status": "verified",
   "drive_root": "https://drive.google.com/drive/folders/1p1otDOkwUxQbG6PBc3XxNF9dOyHcbRHW",
+  "drive_benchmark_release": "https://drive.google.com/drive/folders/1TeWMPAtsaydiUexxCRe_WHp3CDk98-fC",
   "artifacts": {
     "manuscript_benchmark": {
       "filename": "adabind_manuscript_benchmark_v3.zip",
+      "drive_file_id": "1-mgkypfL5LR9xu3iBqeT-eQ2ukqENknA",
       "sha256": "eed1569028a4397d9c63a012144035a8a2b59eb19dd8d5138f4a7266603913ed",
       "root": "benchmark",
       "download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/benchmark-v3/adabind_manuscript_benchmark_v3.zip"
     },
     "metal_checkpoints": {
       "filename": "adabind_metal_checkpoints_v2.zip",
+      "drive_file_id": "1DXRVU65POZjJgWr8iskib_NLhrzvjk5i",
       "sha256": "a52998621868eaad423b5b27806ccb8892787be8eba2e6c98ae8d0141a521957",
       "root": "final_model",
       "download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/benchmark-v3/adabind_metal_checkpoints_v2.zip"
@@ -37,7 +40,7 @@
   "source_folders": {
     "feature_store": "https://drive.google.com/drive/folders/1ifDzF_RzlwVIDMHOyAllrhzyc2BVGWYc",
     "cache": "https://drive.google.com/drive/folders/16aa1L4isP8OuYN_ajkRAkzkKRn-QNG94",
-    "foundation_models": "https://drive.google.com/drive/folders/1SxNnPyOzL_9qrpTVEqLpjwg0CHiwqVJW"
+    "foundation_models": "https://drive.google.com/drive/folders/1e01vADB_zNOdpmDW-Hu6YVorOItdX9ad"
   },
   "tiers": {
     "raw": [
