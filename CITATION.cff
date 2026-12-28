@@ -39,3 +39,20 @@ authors:
     family-names: Kha
   - given-names: Kuei-Hung
     family-names: Lai
+references:
+  - type: data
+    title: "AdaBind benchmark data and model artifacts"
+    doi: "10.5281/zenodo.25701811"
+    publisher:
+      name: Zenodo
+    authors:
+      - given-names: "Khoa D."
+        family-names: Pham
+      - given-names: Van-Hoang-Phi
+        family-names: Pham
+      - given-names: Kieng-Quan
+        family-names: Huynh
+      - given-names: Quang-Hien
+        family-names: Kha
+      - given-names: Kuei-Hung
+        family-names: Lai

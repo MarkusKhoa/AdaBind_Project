@@ -40,6 +40,11 @@ def test_publication_manifest_indexes_consolidated_archives():
     }
     assert distribution["release_version"] == release["release_version"]
     assert f'version: {release["release_version"]}\n' in cff
+    data_doi = distribution["resources"]["data_doi"]
+    record = data_doi.removeprefix("10.5281/zenodo.")
+    assert record.isascii() and record.isdecimal() and record != data_doi
+    assert f"https://doi.org/{data_doi}" in readme
+    assert f'doi: "{data_doi}"' in cff
     assert not re.search(r"drive\.google\.com|drive_file_id|\bv[23]\b",
                          readme + cff + distribution_path.read_text())
     artifacts = distribution["artifacts"]
@@ -55,11 +60,7 @@ def test_publication_manifest_indexes_consolidated_archives():
         assert "parts" not in item
         assert item["github_download_url"] == github_prefix + filename
         assert filename in readme
-        if data_doi := distribution["resources"].get("data_doi"):
-            record = data_doi.removeprefix("10.5281/zenodo.")
-            assert record.isascii() and record.isdecimal() and record != data_doi
-            assert item["download_url"] == f"https://zenodo.org/records/{record}/files/{filename}?download=1"
-            assert f"https://doi.org/{data_doi}" in readme
+        assert item["download_url"] == f"https://zenodo.org/records/{record}/files/{filename}?download=1"
 
 
 def archive(tmp_path, name, root):
