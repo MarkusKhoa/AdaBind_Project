@@ -77,9 +77,9 @@ python scripts/training_workflow.py --base data/release --work data/release/trai
   evaluate --run results/training --benchmark data/release/benchmark
 ```
 
-### Checkpoint replay
+### Evaluate trained models
 
-Save `adabind_trained_models.tar.gz` in `downloads/` after preparing the benchmark and training inputs. The archive contains 45 fold checkpoints for the four ligand classes and the merged nucleic-acid control. Replay recomputes residue scores from the supplied weights.
+Save `adabind_trained_models.tar.gz` in `downloads/` after preparing the benchmark and training inputs. The archive contains 45 fold checkpoints for the four ligand classes and the merged nucleic-acid control. Use these checkpoints and the precomputed features to generate residue-level predictions and compare them with the published benchmark results.
 
 ```bash
 python scripts/prepare_release.py --tier trained-models --source downloads --destination data/release
