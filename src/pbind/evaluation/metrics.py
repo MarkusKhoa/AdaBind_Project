@@ -79,7 +79,7 @@ def full_global_metrics(y, p, threshold: float) -> dict:
 
 def protein_mean_metrics(df: pd.DataFrame, p, threshold: float, label: str) -> dict:
     """Per-protein F1/MCC averaged over proteins with TP+FP+FN > 0 (TN-only proteins excluded),
-    the convention of the reproduced bindEmbed21DL / bindNode24 baselines."""
+    the evaluation convention for bindEmbed21DL and bindNode24."""
     p = np.asarray(p, dtype=np.float64)
     pos, f1s, mccs, n_total, n_excl = 0, [], [], 0, 0
     for r in df.itertuples():

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Re-score structure-mapped case contacts at the benchmark inspection budgets."""
+"""Evaluate binding-site predictions on curated structural case studies."""
 from __future__ import annotations
 
 import argparse

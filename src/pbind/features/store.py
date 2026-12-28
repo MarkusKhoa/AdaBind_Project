@@ -166,7 +166,7 @@ def _legacy_blocks(group: FeatureGroup, legacy_dir: Path, split: str, lengths: d
 def compute_group(group: FeatureGroup, df: pd.DataFrame, split: str, paths, opts: BuildOptions,
                   legacy_dir: Path | None = None, require_legacy: bool = False) -> dict:
     """Run one registered feature function over a split -> {prot_id: {block: (L, d)}}.
-    ``require_legacy``: every protein must come from the original cache (exact reproduction); raise otherwise."""
+    ``require_legacy`` requires cached features for every protein and raises if any are missing."""
     from tqdm.auto import tqdm
 
     seqs = {str(r.prot_id): str(r.sequence)[:opts.max_residues] for r in df.itertuples()}
@@ -260,7 +260,7 @@ def build_feature_store(paths, frames: dict, groups=None, max_residues: int = 10
     force  = rewrite the groups' block files even if present.
     legacy = import proteins found in the original caches (``cache/spatial_revamp/*.pkl``, per-protein NA_/SM_ caches,
              e.g. copied from Drive) instead of recomputing them; ``force=True, legacy=True`` rebuilds the store from them.
-    require_legacy = groups that have an original cache must be fully imported from it (exact-reproduction runs)."""
+    require_legacy = import every protein from the original cache for groups with cached features."""
     groups = list(groups) if groups else [n for n, g in FEATURE_GROUPS.items() if not g.optional]
     unknown = [g for g in groups if g not in FEATURE_GROUPS]
     if unknown:

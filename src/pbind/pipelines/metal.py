@@ -123,14 +123,14 @@ def final_lock(ws: Workspace) -> dict:
 
 def final_external(ws: Workspace, run_version: str | None = None):
     """Stage F: five official folds with the locked representation/model (fold weights saved), evaluated once
-    externally. Folds already trained with the same config are reused. ``run_version`` writes to another run folder
-    (e.g. a Colab reproduction next to the original run on Drive); results of another config are never overwritten."""
+    externally. Folds already trained with the same configuration are reused. ``run_version`` directs output
+    to a separate directory for that run and preserves results from other configurations."""
     dec = final_lock(ws)
     run_ctx = ws.gear.suite.clone_context_for_run(ws.ctx, run_version=run_version or M.RUN_VERSIONS["final"],
                                                   models=(dec["locked_model"],))
     cv, ext, _ = ws.gear.suite.run_grid(run_ctx, {dec["locked_representation"]: dec["locked_blocks"]},
                                         models=(dec["locked_model"],))
-    out_dir = Path(run_ctx.paths["run_root"]) if run_version else ws.run_dir()  # a reproduction stays in its own folder
+    out_dir = Path(run_ctx.paths["run_root"]) if run_version else ws.run_dir()
     save_table(out_dir / "FINAL_locked_cv.csv", cv)
     save_table(out_dir / "FINAL_locked_external.csv", ext)
     ws.state["final"] = {"cv": cv, "external": ext, "lock": dec, "run_root": Path(run_ctx.paths["run_root"]),
@@ -139,9 +139,10 @@ def final_external(ws: Workspace, run_version: str | None = None):
 
 
 def compare_fold_predictions(ws: Workspace, run_version: str, reference: str = M.RUN_VERSIONS["final"]) -> pd.DataFrame:
-    """Saved fold predictions of ``run_version`` vs ``reference`` (default: the original final run, i.e. its
-    ``fold_predictions/*.pkl`` on Drive), per fold and split (val / test300 / test46).
-    ``identical`` everywhere = bit-exact reproduction of the original models."""
+    """Compare saved predictions from ``run_version`` and ``reference`` for each fold and split.
+
+    The reference defaults to the original final run. ``identical`` indicates exact agreement of residue scores.
+    """
     from sklearn.metrics import average_precision_score
 
     from ..utils.cache import load_pickle_dict
@@ -172,8 +173,8 @@ def compare_fold_predictions(ws: Workspace, run_version: str, reference: str = M
     run_root = Path(ws.gear.suite.clone_context_for_run(ws.ctx, run_version, models=(model,)).paths["run_root"])
     save_table(run_root / f"PREDICTION_PARITY_vs_{reference}.csv", out)
     print(out.to_string(index=False))
-    print("BIT-EXACT REPRODUCTION" if out.identical.all() else
-          f"NOT bit-exact: max |diff| = {out.max_abs_diff.max():.3g}")
+    print("Fold predictions match exactly" if out.identical.all() else
+          f"Maximum absolute difference in fold predictions: {out.max_abs_diff.max():.3g}")
     return out
 
 

@@ -46,7 +46,7 @@ The evaluator checks the sequences, residue labels and official folds and regene
 The [curated contact mappings](assets/cases/verified_contacts.csv) support the structure-based case analysis.
 
 ```bash
-python scripts/reproduce_cases.py --base data/release/benchmark \
+python scripts/evaluate_cases.py --base data/release/benchmark \
   --contacts assets/cases/verified_contacts.csv --out results/benchmark/cases
 ```
 
@@ -66,14 +66,14 @@ Save `adabind_benchmark_data.tar.gz`, `adabind_exact_structures.tar.gz` and `ada
 ```bash
 python scripts/prepare_release.py --tier training --source downloads --destination data/release
 python scripts/check_release.py --strict --tier training --base data/release
-python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+python scripts/training_workflow.py --base data/release --work data/release/training_bundle \
   train --run results/training
 ```
 
 Validation checks input hashes, protein and residue order, feature schemas and candidate memberships. Four development entries without matching structures are excluded. For a one-fold smoke test, add `--task metal --fold 1 --seed 42 --epochs 1 --device cpu`. After a full fit, use the benchmark predictions archive to evaluate the new predictions.
 
 ```bash
-python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+python scripts/training_workflow.py --base data/release --work data/release/training_bundle \
   evaluate --run results/training --benchmark data/release/benchmark
 ```
 
@@ -83,9 +83,9 @@ Save `adabind_trained_models.tar.gz` in `downloads/` after preparing the benchma
 
 ```bash
 python scripts/prepare_release.py --tier trained-models --source downloads --destination data/release
-python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+python scripts/training_workflow.py --base data/release --work data/release/training_bundle \
   train --checkpoint-source data/release/trained_models --run results/replay --device cpu
-python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+python scripts/training_workflow.py --base data/release --work data/release/training_bundle \
   evaluate --run results/replay --benchmark data/release/benchmark
 ```
 
@@ -94,7 +94,7 @@ python scripts/reproduce_training.py --base data/release --work data/release/tra
 To regenerate the features and candidates, make the [ESM-IF1 dependencies](scripts/esmif_embed.py) available to the feature-generation interpreter. Set `PBIND_ESM_MODEL` and `PBIND_ESMIF_WEIGHTS` to the local ESM-2 directory and ESM-IF1 checkpoint. The [artifact manifest](release_artifacts.json) provides upstream links and SHA-256 digests. The sequence-matched structures are supplied with the training inputs.
 
 ```bash
-python scripts/reproduce_training.py --base data/release --work results/features \
+python scripts/training_workflow.py --base data/release --work results/features \
   prepare --structures data/release/exact_structures
 ```
 

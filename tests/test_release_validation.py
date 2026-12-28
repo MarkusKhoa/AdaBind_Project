@@ -194,7 +194,7 @@ def test_training_predictions_align_by_protein(monkeypatch):
     import numpy as np
 
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from reproduce_training import align_scores
+    from training_workflow import align_scores
 
     table = pd.DataFrame({"prot_id": ["a", "a", "b"]})
     result = align_scores(table, np.array(["b", "a"]), np.array([.9, .2, .5]))

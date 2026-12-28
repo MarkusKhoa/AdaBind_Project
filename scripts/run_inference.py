@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Reproduce residue predictions for the example shipped with the checkpoint archive."""
+"""Predict residue binding scores using the checkpoint archive example."""
 from __future__ import annotations
 
 import argparse

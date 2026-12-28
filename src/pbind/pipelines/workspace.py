@@ -72,7 +72,7 @@ def open_workspace(task: str = "nuclear", base=None, local=None, with_backend: b
     backend="native" (default): features + standardized trainer from pbind itself (no Drive package).
     backend="gear": the Drive ``gear_ultimate`` package (needed only for EVO / graph / old grids).
     feature_groups: restrict the feature store groups built/attached (default: every registered group);
-    require_legacy: groups with an original cache must be imported from it entirely (exact reproduction).
+    require_legacy: use the original cache for every protein in groups with cached features.
 
     Missing backend caches (ESM-2, AA/SPATIAL/LOCAL, ATOM, CHEM, MECH1, MULTI2) are computed here
     from ``esmFold_pdb_files/``; lower ``esm_batch_size`` if ESM-2 runs out of GPU memory.

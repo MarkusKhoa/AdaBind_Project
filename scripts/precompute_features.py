@@ -2,7 +2,7 @@
 """Generate feature blocks and candidate banks for a local workspace.
 
 Use --groups to select optional blocks explicitly. To generate the complete
-input set for the benchmark profiles, use reproduce_training.py prepare.
+input set for the benchmark profiles, use training_workflow.py prepare.
 """
 from __future__ import annotations
 

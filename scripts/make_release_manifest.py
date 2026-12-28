@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Create a checksum manifest for a local AdaBind reproduction release."""
+"""Create a checksum manifest for the AdaBind release."""
 from __future__ import annotations
 
 import argparse

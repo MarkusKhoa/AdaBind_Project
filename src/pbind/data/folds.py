@@ -13,7 +13,7 @@ from .loading import residue_offsets
 BN24_URL = "https://github.com/erckert/bindNode24.git"
 FOLD_SUBDIR = Path("dataset") / "cv_splits" / "predicted_structures"
 # The Drive copy of ids_split1..5.txt has 1014 IDs: the official bindNode24 split (1010; 202/203/203/202/200,
-# same order) plus these 4, whose ESMFold structure does not reproduce the CSV sequence. They are not in DevSet1010.
+# same order) plus four entries whose ESMFold structures do not match the CSV sequences. DevSet1010 omits these entries.
 EXCLUDED_DEV_IDS = frozenset({"C8BD48", "P84801", "Q00277", "Q9NZV6"})
 
 

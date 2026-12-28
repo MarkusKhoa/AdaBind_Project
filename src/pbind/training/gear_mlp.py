@@ -174,7 +174,7 @@ def predict_neural(model, kind: str, store, ids, blocks, scaler, device, batch_s
 
 
 def train_neural(kind: str, store, tr_ids, va_ids, blocks, cfg: GearConfig, seed: int, device):
-    """Train registered residue model ``kind`` on one fold (MLP / KAN reproduce the original backend exactly)."""
+    """Train a registered residue model on one fold. MLP and KAN use the reference backend settings."""
     spec = get_model(kind)
     if spec.kind != "residue":
         raise ValueError(f"{kind} is a {spec.kind} model, not a residue model")

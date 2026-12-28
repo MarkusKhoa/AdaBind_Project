@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Prepare, fit, and score the locked AdaBind benchmark training profiles."""
+"""Prepare training inputs, fit AdaBind models, and evaluate benchmark predictions."""
 from __future__ import annotations
 
 import argparse
@@ -202,7 +202,7 @@ def assemble(run, task, inputs, folds, fingerprint):
             folder = run / task / f"seed{seed}" / f"fold{fold}"
             meta = read_fold(folder, {"task": task, "seed": seed, "fold": fold, "inputs_sha256": fingerprint})
             if meta["epochs"] != (30 if task == "metal" else 32):
-                raise ValueError(f"{folder}: shortened training cannot score a full reproduction")
+                raise ValueError(f"{folder}: benchmark evaluation requires a complete training run")
             with np.load(folder / "predictions.npz", allow_pickle=False) as z:
                 for split in SPLITS:
                     df = dev.loc[dev.fold.eq(fold)] if split == DEV else inputs[split]

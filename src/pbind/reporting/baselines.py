@@ -1,4 +1,4 @@
-"""Read-only access to the frozen baseline reproductions (no baseline inference here)."""
+"""Read saved benchmark results for comparator methods."""
 from __future__ import annotations
 
 import numpy as np
@@ -75,7 +75,7 @@ def baseline_full_rows(df: pd.DataFrame, methods=DIRECT_METHODS) -> pd.DataFrame
         rec = _first(r, ["global_positive_recall", "recall", "Recall"])
         rows.append({
             "dataset": str(r.dataset), "method": str(r.method), "threshold_rule": "fixed_0.5", "threshold": 0.5,
-            "threshold_selected_on": "reproduced baseline operating point",
+            "threshold_selected_on": "fixed baseline threshold",
             "directly_comparable_to_baseline_fixed0.5": True,
             "AUPRC_global_residue": _first(r, ["AP_AUPRC", "AUPRC"]),
             "AUROC_global_residue": _first(r, ["AUROC"]),

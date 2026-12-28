@@ -1,5 +1,4 @@
-"""Reproduction safeguards: original caches are imported (or required), results of another config are never
-overwritten, the known lock skips the ladder, and final models reuse existing fold checkpoints."""
+"""Check cache requirements, run isolation, and reuse of existing fold checkpoints."""
 from __future__ import annotations
 
 import pickle
@@ -22,12 +21,12 @@ from pbind.pipelines import core_hypergraph, locked_models, metal, open_workspac
 
 
 @pytest.fixture(scope="module")
-def repro_base(fake_base, tmp_path_factory):
-    return private_base(fake_base, tmp_path_factory, "repro")
+def run_workspace(fake_base, tmp_path_factory):
+    return private_base(fake_base, tmp_path_factory, "training")
 
 
-def _ws(task, repro_base, **kw):
-    base, local = repro_base
+def _ws(task, run_workspace, **kw):
+    base, local = run_workspace
     ws = open_workspace(task, base=base, local=local, mount=False, device="cpu", attach_evo=False,
                         attach_esmif=False, backend="native", **kw)
     ws.ctx.cfg = replace(ws.ctx.cfg, neural_epochs=2, neural_patience=1)
@@ -40,8 +39,8 @@ def _frames(base, local):
     return paths, backend_frames(paths, [p for ids in folds.values() for p in ids])
 
 
-def test_original_caches_are_imported_or_required(tiny_esm, repro_base, tmp_path, monkeypatch):
-    base, local = repro_base
+def test_original_caches_are_imported_or_required(tiny_esm, run_workspace, tmp_path, monkeypatch):
+    base, local = run_workspace
     paths, frames = _frames(base, local)
     df = frames["test46"]
     g = FEATURE_GROUPS["NA_V1"]
@@ -59,9 +58,9 @@ def test_original_caches_are_imported_or_required(tiny_esm, repro_base, tmp_path
         build_feature_store(paths, {"TestSetNew46": df}, ["NA_V1"], force=True, require_legacy=True)
 
 
-def test_other_config_results_are_kept(tiny_esm, repro_base):
-    ws = _ws("metal", repro_base, models=("MLP",), feature_groups=["AA", "ESM", "ATOM_CHEM", "MULTI2"])
-    run = ws.gear.suite.clone_context_for_run(ws.ctx, "repro_guard", models=("MLP",))
+def test_other_config_results_are_kept(tiny_esm, run_workspace):
+    ws = _ws("metal", run_workspace, models=("MLP",), feature_groups=["AA", "ESM", "ATOM_CHEM", "MULTI2"])
+    run = ws.gear.suite.clone_context_for_run(ws.ctx, "isolated_run", models=("MLP",))
     pred = ws.gear.core.job_pred_path(run.paths, "MLP", "ATOM+CHEM", 0)
     pred.parent.mkdir(parents=True, exist_ok=True)
     with open(pred, "wb") as f:  # a result of another config ("the original run")
@@ -79,8 +78,8 @@ def test_other_config_results_are_kept(tiny_esm, repro_base):
     assert "ORIGINAL" in set(rows.config_hash) and len(rows) == 1 + 5
 
 
-def test_known_lock_and_final_models_reuse(tiny_esm, repro_base):
-    ws = _ws("nuclear", repro_base)
+def test_known_lock_and_final_models_reuse(tiny_esm, run_workspace):
+    ws = _ws("nuclear", run_workspace)
     ws.task = replace(ws.task, group_train=replace(ws.task.group_train, epochs=1, patience=1))
     rep = screens.representation(ws)  # no ladder: the original Dev-only lock
     assert rep["representation"] == "ESM+PATCH_ORGANIZATION" and "mechanism" not in ws.state
@@ -89,7 +88,7 @@ def test_known_lock_and_final_models_reuse(tiny_esm, repro_base):
     stamps = {p: p.stat().st_mtime_ns for p in states}
     assert len(states) == 5
 
-    ws2 = _ws("nuclear", repro_base)  # fresh session: every fold is reused, nothing retrained
+    ws2 = _ws("nuclear", run_workspace)  # fresh session: every fold is reused, nothing retrained
     ws2.task = ws.task
     out = locked_models.final_models(ws2)
     assert all(p.stat().st_mtime_ns == t for p, t in stamps.items())
@@ -98,10 +97,10 @@ def test_known_lock_and_final_models_reuse(tiny_esm, repro_base):
     assert {"V1_Dev_mean_AUPRC", "final_Dev_mean_AUPRC", "threshold_dev_oof_mcc_opt"} <= set(rep.metric)
 
 
-def test_compare_fold_predictions_identical(tiny_esm, repro_base):
-    ws = _ws("metal", repro_base, models=("MLP",), feature_groups=["AA", "ESM", "ATOM_CHEM", "MULTI2"])
-    metal.final_external(ws, run_version="repro_a")
-    metal.final_external(ws, run_version="repro_b")  # same config + same machine -> bit-identical
-    parity = metal.compare_fold_predictions(ws, "repro_b", reference="repro_a")
+def test_compare_fold_predictions_identical(tiny_esm, run_workspace):
+    ws = _ws("metal", run_workspace, models=("MLP",), feature_groups=["AA", "ESM", "ATOM_CHEM", "MULTI2"])
+    metal.final_external(ws, run_version="reference_run")
+    metal.final_external(ws, run_version="comparison_run")  # same config + same machine -> bit-identical
+    parity = metal.compare_fold_predictions(ws, "comparison_run", reference="reference_run")
     assert parity.identical.all() and len(parity) == 15
     assert FeatureStore(ws.paths.feature_store).blocks("TestSet300")
