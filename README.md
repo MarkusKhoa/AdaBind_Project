@@ -100,4 +100,6 @@ python scripts/reproduce_training.py --base data/release --work results/features
 
 ## Citation and licenses
 
-Cite AdaBind software using [CITATION.cff](CITATION.cff) and cite the [AdaBind benchmark deposit](https://doi.org/10.5281/zenodo.25701811) separately. Identical archives are available from the [GitHub Release](https://github.com/MarkusKhoa/AdaBind_Project/releases/tag/0.1.0). The source code is distributed under the [MIT License](LICENSE). AdaBind-owned data, scores and checkpoints are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party data and foundation models retain their original license terms.
+Cite [AdaBind software on Zenodo](https://doi.org/10.5281/zenodo.25702182) using [CITATION.cff](CITATION.cff). Cite the [AdaBind benchmark deposit](https://doi.org/10.5281/zenodo.25701811) separately. Identical benchmark archives are available from the [GitHub Release](https://github.com/MarkusKhoa/AdaBind_Project/releases/tag/0.1.0).
+
+The source code is distributed under the [MIT License](LICENSE). AdaBind-owned data, scores and checkpoints are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party data and foundation models retain their original license terms.

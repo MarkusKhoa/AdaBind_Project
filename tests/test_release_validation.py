@@ -45,6 +45,10 @@ def test_publication_manifest_indexes_consolidated_archives():
     assert record.isascii() and record.isdecimal() and record != data_doi
     assert f"https://doi.org/{data_doi}" in readme
     assert f'doi: "{data_doi}"' in cff
+    if software_doi := distribution["resources"].get("software_doi"):
+        assert software_doi != data_doi
+        assert f"https://doi.org/{software_doi}" in readme
+        assert f'\ndoi: "{software_doi}"\n' in cff
     assert not re.search(r"drive\.google\.com|drive_file_id|\bv[23]\b",
                          readme + cff + distribution_path.read_text())
     artifacts = distribution["artifacts"]

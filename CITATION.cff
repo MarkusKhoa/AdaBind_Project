@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use AdaBind, please cite this software release."
 title: "AdaBind: Adaptive residue chemical and structural representations for protein binding site prediction"
 version: 0.1.0
+doi: "10.5281/zenodo.25702182"
 type: software
 repository-code: "https://github.com/MarkusKhoa/AdaBind_Project"
 license: MIT

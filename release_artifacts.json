@@ -76,7 +76,8 @@
       }
     },
     "benchmark_name": "AdaBind benchmark",
-    "data_doi": "10.5281/zenodo.25701811"
+    "data_doi": "10.5281/zenodo.25701811",
+    "software_doi": "10.5281/zenodo.25702182"
   },
   "artifacts": {
     "benchmark": {
