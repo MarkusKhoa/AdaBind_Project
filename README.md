@@ -1,42 +1,58 @@
 # AdaBind
 
-AdaBind predicts protein residues that bind metal ions, small molecules, DNA and RNA. It combines ESM-2 and ESM-IF1 embeddings with atom-level coordination descriptors for metal ions and with candidate-region hypergraphs for small molecules and nucleic acids.
+AdaBind predicts protein residues that bind metal ions, small molecules, DNA or RNA. It combines ESM-2 and ESM-IF1 embeddings with atom-level coordination descriptors for metal ions and candidate-region hypergraphs for small molecules and nucleic acids. Explore predictions in [BindSite Explorer](https://projectproteinbinding-bindsite-explorer.static.hf.space/#/).
 
 ![AdaBind overview](assets/figures/figure1_overview.png)
 
+## Benchmark
+
+The AdaBind benchmark uses the splits distributed with bindEmbed21DL and bindNode24. DNA and RNA targets combine protein-level BioLiP2 class annotations with the original residue-level nucleic-acid contact masks. The benchmark structures used for prediction are ESMFold models. The structure-supported case studies use experimental PDB complexes.
+
+**Area under the precision–recall curve (AUPRC), pooled over residues**
+
+| Ligand | TestSet300 | TestSetNew46 |
+| --- | ---: | ---: |
+| Metal ions | 0.386 | 0.682 |
+| Small molecules | 0.486 | 0.470 |
+| DNA | 0.467 | 0.207 |
+| RNA | 0.307 | 0.036 |
+
+The TestSetNew46 estimates for DNA and RNA are imprecise because only 4 and 6 proteins carry the respective labels.
+
 ## Installation
 
-Clone the repository and create the environment with Anaconda or Miniconda.
+Install with Anaconda or Miniconda and run the commands below from the repository root.
 
 ```bash
 git clone https://github.com/MarkusKhoa/AdaBind_Project.git
 cd AdaBind_Project
 conda env create -f environment.yml
 conda activate AdaBind
+python -m pip install -e .
 mkdir -p downloads
 ```
 
-## Data and models
-
-| Source | Contents |
-| --- | --- |
-| Zenodo benchmark dataset | Labels, official folds, ESMFold structures, and AdaBind and comparator residue scores |
-| [Google Drive model resources](https://drive.google.com/drive/folders/1-fjPhoWX-IyOwHzpxwcEibBbjTyL29Gr) | Inference example, trained checkpoints, training inputs, exact-chain structures and foundation-model weights |
-
-Save the archives for your workflow in `downloads/`. The preparation command verifies SHA-256 checksums from [the artifact manifest](release_artifacts.json) before extraction.
-
 ## Benchmark evaluation
 
-Download `adabind_benchmark_predictions.zip` and run the evaluator. It regenerates performance tables, paired confidence intervals and figures from the deposited predictions for all four ligand classes.
+Save `adabind_benchmark_predictions.zip` from the [AdaBind benchmark deposit on Zenodo](https://doi.org/10.5281/zenodo.25701811) in `downloads/`. The [artifact manifest](release_artifacts.json) gives archive names and SHA-256 digests. `prepare_release.py` verifies each digest before extraction.
 
 ```bash
 python scripts/prepare_release.py --tier benchmark --source downloads --destination data/release
 python scripts/evaluate_benchmark.py --base data/release/benchmark --out results/benchmark
 ```
 
+The evaluator checks the sequences, residue labels and official folds and regenerates the benchmark tables, paired confidence intervals and figures. AdaBind thresholds maximise pooled Matthews correlation on development predictions. The evaluator reports thresholded metrics as per-protein means using proteins with at least one labelled or predicted positive residue. It uses 10,000 protein bootstrap draws (seed 2026) and reports sensitivity to the exact sequence shared by the test sets. For a quick check of the point estimates, add `--boot 20 --no-figures`.
+
+The [curated contact mappings](assets/cases/verified_contacts.csv) support the structure-based case analysis.
+
+```bash
+python scripts/reproduce_cases.py --base data/release/benchmark \
+  --contacts assets/cases/verified_contacts.csv --out results/benchmark/cases
+```
+
 ## Inference
 
-Download `adabind_checkpoints.zip` from Google Drive. The bundled CPU example reproduces metal-ion residue scores from five fold checkpoints using a supplied structure and embeddings.
+Save `adabind_checkpoints.zip` in `downloads/`. This CPU example predicts metal-binding residues from a supplied structure and embeddings using the trained fold checkpoints.
 
 ```bash
 python scripts/prepare_release.py --tier inference --source downloads --destination data/release
@@ -45,8 +61,43 @@ python scripts/run_inference.py --base data/release/checkpoints
 
 ## Training
 
-Use `adabind_training_inputs.tar.gz` for training. For checkpoint replay, also download `adabind_trained_models.tar.gz`. See [Reproducibility](REPRODUCIBILITY.md#training) for the full download list and commands.
+Save `adabind_benchmark_data.tar.gz`, `adabind_exact_structures.tar.gz` and `adabind_training_inputs.tar.gz` in `downloads/`. Together they provide the labels, official folds, sequence-matched structures, precomputed features and candidate memberships for the four tasks and the merged nucleic-acid control.
 
-## Citation
+```bash
+python scripts/prepare_release.py --tier training --source downloads --destination data/release
+python scripts/check_release.py --strict --tier training --base data/release
+python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+  train --run results/training
+```
 
-See [CITATION.cff](CITATION.cff) for software citation metadata. AdaBind is distributed under the [MIT License](LICENSE).
+Validation checks input hashes, protein and residue order, feature schemas and candidate memberships. Four development entries without matching structures are excluded. For a one-fold smoke test, add `--task metal --fold 1 --seed 42 --epochs 1 --device cpu`. After a full fit, use the benchmark predictions archive to evaluate the new predictions.
+
+```bash
+python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+  evaluate --run results/training --benchmark data/release/benchmark
+```
+
+### Checkpoint replay
+
+Save `adabind_trained_models.tar.gz` in `downloads/` after preparing the benchmark and training inputs. The archive contains 45 fold checkpoints for the four ligand classes and the merged nucleic-acid control. Replay recomputes residue scores from the supplied weights.
+
+```bash
+python scripts/prepare_release.py --tier trained-models --source downloads --destination data/release
+python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+  train --checkpoint-source data/release/trained_models --run results/replay --device cpu
+python scripts/reproduce_training.py --base data/release --work data/release/training_bundle \
+  evaluate --run results/replay --benchmark data/release/benchmark
+```
+
+### Feature generation
+
+To regenerate the features and candidates, make the [ESM-IF1 dependencies](scripts/esmif_embed.py) available to the feature-generation interpreter. Set `PBIND_ESM_MODEL` and `PBIND_ESMIF_WEIGHTS` to the local ESM-2 directory and ESM-IF1 checkpoint. The [artifact manifest](release_artifacts.json) provides upstream links and SHA-256 digests. The sequence-matched structures are supplied with the training inputs.
+
+```bash
+python scripts/reproduce_training.py --base data/release --work results/features \
+  prepare --structures data/release/exact_structures
+```
+
+## Citation and licenses
+
+Cite AdaBind software using [CITATION.cff](CITATION.cff) and cite the [AdaBind benchmark deposit](https://doi.org/10.5281/zenodo.25701811) separately. Identical archives are available from the [GitHub Release](https://github.com/MarkusKhoa/AdaBind_Project/releases/tag/0.1.0). The source code is distributed under the [MIT License](LICENSE). AdaBind-owned data, scores and checkpoints are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party data and foundation models retain their original license terms.

@@ -3,124 +3,135 @@
   "release_version": "0.1.0",
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "resources": {
-    "drive_folder": "https://drive.google.com/drive/folders/1-fjPhoWX-IyOwHzpxwcEibBbjTyL29Gr",
     "foundation_models": {
       "ESM-2": {
-        "folder": "https://drive.google.com/drive/folders/1-z86axV-jAfIZDalEoqK6GZhpT_rr3aj",
         "files": [
           {
             "filename": "model.safetensors",
-            "drive_file_id": "1wvYKXnxr4gPuIO-GbGGrv6DhXauWE997",
-            "sha256": "a08adabb949fa67ad3c14b509d04fd60368b35007b0095e3358f81200c4f4db0"
+            "sha256": "a08adabb949fa67ad3c14b509d04fd60368b35007b0095e3358f81200c4f4db0",
+            "download_url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/08e4846e537177426273712802403f7ba8261b6c/model.safetensors"
           },
           {
             "filename": "config.json",
-            "drive_file_id": "1tsIaBm1rEUK39eMj9EsHR0fyc6Jpll1P",
-            "sha256": "539095c22efc52a09d6147074ba4ca119f76a890df5901213b2b55f7d2f96b2b"
+            "sha256": "539095c22efc52a09d6147074ba4ca119f76a890df5901213b2b55f7d2f96b2b",
+            "download_url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/08e4846e537177426273712802403f7ba8261b6c/config.json"
           },
           {
             "filename": "special_tokens_map.json",
-            "drive_file_id": "1ZQvkHdc0ZwVX3MVT0YGE2ZfmfCeeLngs",
-            "sha256": "3aedcd4211c0d43aec4e607ff60a63255f3174ead795e997350f09a5f8cd9ee1"
+            "sha256": "3aedcd4211c0d43aec4e607ff60a63255f3174ead795e997350f09a5f8cd9ee1",
+            "download_url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/08e4846e537177426273712802403f7ba8261b6c/special_tokens_map.json"
           },
           {
             "filename": "tokenizer_config.json",
-            "drive_file_id": "1MBItG5vHd2GjNV-jpZ43Tugk1prIbWg-",
-            "sha256": "7e9161ecdb548ec45a41cbc6b24aa4476fdd418461f491c4207baa99419a29ad"
+            "sha256": "7e9161ecdb548ec45a41cbc6b24aa4476fdd418461f491c4207baa99419a29ad",
+            "download_url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/08e4846e537177426273712802403f7ba8261b6c/tokenizer_config.json"
           },
           {
             "filename": "vocab.txt",
-            "drive_file_id": "1R2lI8D-lynaHlhOi7GiysBXyswIv-y0y",
-            "sha256": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03"
+            "sha256": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+            "download_url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D/resolve/08e4846e537177426273712802403f7ba8261b6c/vocab.txt"
           }
-        ]
+        ],
+        "source_url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D/tree/08e4846e537177426273712802403f7ba8261b6c"
       },
       "ESM-IF1": {
-        "folder": "https://drive.google.com/drive/folders/1Xod8kZhtjXg_zKnVlKF3bVr3yJ1YiZLQ",
         "files": [
           {
             "filename": "esm_if1_gvp4_t16_142M_UR50.pt",
-            "drive_file_id": "1DNSGOyXtnU4VcEZu6GNs0KIvc6cFNPm8",
-            "sha256": "be4ba36edec22a9bfaa4946ff6b2815f1f19d8a3d7e0eada8b796d5a0eae9fd4"
+            "sha256": "be4ba36edec22a9bfaa4946ff6b2815f1f19d8a3d7e0eada8b796d5a0eae9fd4",
+            "download_url": "https://dl.fbaipublicfiles.com/fair-esm/models/esm_if1_gvp4_t16_142M_UR50.pt"
           }
-        ]
+        ],
+        "source_url": "https://github.com/facebookresearch/esm#inverse-folding"
       },
       "ESMFold": {
-        "folder": "https://drive.google.com/drive/folders/1zDvBupbRjyRSkff0h96h75POXI1s7ZHu",
         "files": [
           {
             "filename": "pytorch_model.bin",
-            "drive_file_id": "14doslbCt_T9x6ruwoHUaajaQIbWvsERT",
-            "sha256": "2ee07356b125d1e3e57503c204111fd7323347fc4735d41d3caac57c2a78e116"
+            "sha256": "2ee07356b125d1e3e57503c204111fd7323347fc4735d41d3caac57c2a78e116",
+            "download_url": "https://huggingface.co/facebook/esmfold_v1/resolve/75a3841ee059df2bf4d56688166c8fb459ddd97a/pytorch_model.bin"
           },
           {
             "filename": "config.json",
-            "drive_file_id": "1z0H7OCrlu-Sh7Px0Pw1xWH3Eo1firb5G",
-            "sha256": "6b98125e2685fef2875499f6bd7c83968a077993ab53f99bf5581113665f7cc6"
+            "sha256": "6b98125e2685fef2875499f6bd7c83968a077993ab53f99bf5581113665f7cc6",
+            "download_url": "https://huggingface.co/facebook/esmfold_v1/resolve/75a3841ee059df2bf4d56688166c8fb459ddd97a/config.json"
           },
           {
             "filename": "special_tokens_map.json",
-            "drive_file_id": "15LfqSGjdj_VQBVoQbtq_mfI8idVlcCsI",
-            "sha256": "9000546299e3cd9007b851ba512167b6f62d274e22fa74485c4ab52aabae0f35"
+            "sha256": "9000546299e3cd9007b851ba512167b6f62d274e22fa74485c4ab52aabae0f35",
+            "download_url": "https://huggingface.co/facebook/esmfold_v1/resolve/75a3841ee059df2bf4d56688166c8fb459ddd97a/special_tokens_map.json"
           },
           {
             "filename": "tokenizer_config.json",
-            "drive_file_id": "1iBMNPHKg9hfETQvXFcuAWYZEOCxTwjK9",
-            "sha256": "bfd8a81f4215e59174634eec71eea99aa1841d8692bdf5c60e9ecaa12904fde8"
+            "sha256": "bfd8a81f4215e59174634eec71eea99aa1841d8692bdf5c60e9ecaa12904fde8",
+            "download_url": "https://huggingface.co/facebook/esmfold_v1/resolve/75a3841ee059df2bf4d56688166c8fb459ddd97a/tokenizer_config.json"
           },
           {
             "filename": "vocab.txt",
-            "drive_file_id": "1noMtb_H7XHz15n6TQI59pyOnnul77D2B",
-            "sha256": "4c20cc7640bf894d2cdefaa6964ec702fd9b2e7a416abf2a50172d8763f3fc14"
+            "sha256": "4c20cc7640bf894d2cdefaa6964ec702fd9b2e7a416abf2a50172d8763f3fc14",
+            "download_url": "https://huggingface.co/facebook/esmfold_v1/resolve/75a3841ee059df2bf4d56688166c8fb459ddd97a/vocab.txt"
           }
-        ]
+        ],
+        "source_url": "https://huggingface.co/facebook/esmfold_v1/tree/75a3841ee059df2bf4d56688166c8fb459ddd97a"
       }
-    }
+    },
+    "benchmark_name": "AdaBind benchmark",
+    "data_doi": "10.5281/zenodo.25701811"
   },
   "artifacts": {
     "benchmark": {
       "filename": "adabind_benchmark_predictions.zip",
       "repository": "Zenodo",
       "sha256": "eed1569028a4397d9c63a012144035a8a2b59eb19dd8d5138f4a7266603913ed",
-      "root": "benchmark"
+      "root": "benchmark",
+      "bytes": 18730352,
+      "github_download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/0.1.0/adabind_benchmark_predictions.zip",
+      "download_url": "https://zenodo.org/records/25701811/files/adabind_benchmark_predictions.zip?download=1"
     },
     "raw_data": {
       "filename": "adabind_benchmark_data.tar.gz",
       "repository": "Zenodo",
       "sha256": "47886b545e0df025f7a724f4f8396c68a3ceaff9d0288a24a4f27054864efddb",
-      "root": "benchmark_data"
+      "root": "benchmark_data",
+      "bytes": 35056094,
+      "github_download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/0.1.0/adabind_benchmark_data.tar.gz",
+      "download_url": "https://zenodo.org/records/25701811/files/adabind_benchmark_data.tar.gz?download=1"
     },
     "inference": {
       "filename": "adabind_checkpoints.zip",
-      "repository": "Google Drive",
+      "repository": "Zenodo",
       "sha256": "6bb55c740cc79be2173ba538f8e65a1cfa2b7b27420834d5e59ca75f0cf3c156",
       "root": "checkpoints",
-      "drive_file_id": "1lwERWBvVjUJc4Jm0PO8RKo2nY9DiuSgG",
-      "download_url": "https://drive.google.com/file/d/1lwERWBvVjUJc4Jm0PO8RKo2nY9DiuSgG/view"
+      "bytes": 9908665,
+      "github_download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/0.1.0/adabind_checkpoints.zip",
+      "download_url": "https://zenodo.org/records/25701811/files/adabind_checkpoints.zip?download=1"
     },
     "exact_structures": {
       "filename": "adabind_exact_structures.tar.gz",
-      "repository": "Google Drive",
+      "repository": "Zenodo",
       "sha256": "b38aad0ffd2b120f83db6d6194d13f1c66a270fbb31e301bfafe86702a61cc80",
       "root": "exact_structures",
-      "drive_file_id": "17tjCMXt-NCGZFf8LhQwAkEV_4F2QBszE",
-      "download_url": "https://drive.google.com/file/d/17tjCMXt-NCGZFf8LhQwAkEV_4F2QBszE/view"
+      "bytes": 34678932,
+      "github_download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/0.1.0/adabind_exact_structures.tar.gz",
+      "download_url": "https://zenodo.org/records/25701811/files/adabind_exact_structures.tar.gz?download=1"
     },
     "training_inputs": {
       "filename": "adabind_training_inputs.tar.gz",
-      "repository": "Google Drive",
+      "repository": "Zenodo",
       "sha256": "89916cc7263654572faf3bbff52f57da4a5651f7e28f0d7216f1a6c1fc8c1cb8",
       "root": "training_bundle",
-      "drive_file_id": "18nbG50IZ9jvzqFt2MsO2YD0sQ_FcCb-P",
-      "download_url": "https://drive.google.com/file/d/18nbG50IZ9jvzqFt2MsO2YD0sQ_FcCb-P/view"
+      "bytes": 1317670912,
+      "github_download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/0.1.0/adabind_training_inputs.tar.gz",
+      "download_url": "https://zenodo.org/records/25701811/files/adabind_training_inputs.tar.gz?download=1"
     },
     "trained_models": {
       "filename": "adabind_trained_models.tar.gz",
-      "repository": "Google Drive",
+      "repository": "Zenodo",
       "sha256": "42d1e72e7646d179f1641888ba78dd548e2e6b3dc37d0dd8802029e9d458d111",
       "root": "trained_models",
-      "drive_file_id": "1FtYlbADYfAAX9__LFCuzhr_DodowFc5F",
-      "download_url": "https://drive.google.com/file/d/1FtYlbADYfAAX9__LFCuzhr_DodowFc5F/view"
+      "bytes": 118100582,
+      "github_download_url": "https://github.com/MarkusKhoa/AdaBind_Project/releases/download/0.1.0/adabind_trained_models.tar.gz",
+      "download_url": "https://zenodo.org/records/25701811/files/adabind_trained_models.tar.gz?download=1"
     }
   },
   "tiers": {

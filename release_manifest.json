@@ -2,7 +2,7 @@
   "release_version": "0.1.0",
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "manifest_sha256": {
-    "release_artifacts.json": "3eb3840f1658e349746540f3b722ee85c599854d60ec760a145d57ee040f5cc4",
+    "release_artifacts.json": "8fe08eaf82c1fc0451def026213e2a2eb734251dc6e50784c5f44e832dc6a9e4",
     "benchmark_profile.json": "c9fe191e9cbb2647050443481f1aa3b40a84c946c96931731586360012dcfa47"
   },
   "inference_example_tasks": [

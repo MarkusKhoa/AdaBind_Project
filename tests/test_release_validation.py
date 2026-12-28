@@ -1,6 +1,7 @@
 """Regression tests for release extraction and strict validation."""
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from zipfile import ZipFile
@@ -11,6 +12,54 @@ import pytest
 from scripts.prepare_release import prepare, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_publication_readme_matches_benchmark_profile():
+    readme = (ROOT / "README.md").read_text()
+    profile = json.loads((ROOT / "benchmark_profile.json").read_text())
+    ligand_names = {"metal": "Metal ions", "small": "Small molecules", "dna": "DNA", "rna": "RNA"}
+    expected = []
+    for task, name in ligand_names.items():
+        values = [profile["expected_tables"][scope][task]["AdaBind"]["AUPRC"][0]
+                  for scope in ("TestSet300", "TestSetNew46")]
+        expected.append(f"| {name} | {values[0]:.3f} | {values[1]:.3f} |")
+    rows = re.findall(r"^\| (?:Metal ions|Small molecules|DNA|RNA) \| .*$", readme, re.MULTILINE)
+    assert rows == expected
+    assert not (ROOT / "REPRODUCIBILITY.md").exists()
+
+
+def test_publication_manifest_indexes_consolidated_archives():
+    distribution_path = ROOT / "release_artifacts.json"
+    distribution = json.loads(distribution_path.read_text())
+    release = json.loads((ROOT / "release_manifest.json").read_text())
+    readme = (ROOT / "README.md").read_text()
+    cff = (ROOT / "CITATION.cff").read_text()
+    assert release["manifest_sha256"] == {
+        "release_artifacts.json": sha256(distribution_path),
+        "benchmark_profile.json": sha256(ROOT / "benchmark_profile.json"),
+    }
+    assert distribution["release_version"] == release["release_version"]
+    assert f'version: {release["release_version"]}\n' in cff
+    assert not re.search(r"drive\.google\.com|drive_file_id|\bv[23]\b",
+                         readme + cff + distribution_path.read_text())
+    artifacts = distribution["artifacts"]
+    assert set(artifacts) == {
+        "benchmark", "raw_data", "inference", "exact_structures", "training_inputs", "trained_models",
+    }
+    github_prefix = f'{distribution["source_repository"]}/releases/download/{release["release_version"]}/'
+    for item in artifacts.values():
+        filename = item["filename"]
+        assert re.fullmatch(r"adabind_[a-z_]+\.(zip|tar\.gz)", filename)
+        assert re.fullmatch(r"[0-9a-f]{64}", item["sha256"])
+        assert item["bytes"] > 0
+        assert "parts" not in item
+        assert item["github_download_url"] == github_prefix + filename
+        assert filename in readme
+        if data_doi := distribution["resources"].get("data_doi"):
+            record = data_doi.removeprefix("10.5281/zenodo.")
+            assert record.isascii() and record.isdecimal() and record != data_doi
+            assert item["download_url"] == f"https://zenodo.org/records/{record}/files/{filename}?download=1"
+            assert f"https://doi.org/{data_doi}" in readme
 
 
 def archive(tmp_path, name, root):
