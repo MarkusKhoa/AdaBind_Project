@@ -227,3 +227,17 @@ def test_single_protein_uses_release_profile(tmp_path, monkeypatch):
     assert Predictor(tmp_path, device="cpu").needs("metal") == ("ESM", "ESMIF")
     monkeypatch.setattr(Predictor, "predict", lambda self, *args: self.profile)
     assert predict("A" * 40, "metal", "query.pdb", tmp_path, device="cpu") == "release"
+
+
+def test_af2bind_uses_published_operating_point():
+    profile = json.loads((ROOT / "benchmark_profile.json").read_text())
+    assert profile["profiles"]["small"]["methods"]["AF2BIND"] == pytest.approx(0.28)
+    assert "0.4901" not in (ROOT / "benchmark_profile.json").read_text()
+    for rel in (
+        "overleaf/main_jcheminf.tex",
+        "overleaf/tables/test300_full_jcheminf.tex",
+        "overleaf/tables/test46_full_jcheminf.tex",
+    ):
+        path = ROOT / rel
+        if path.exists():
+            assert "0.4901" not in path.read_text()

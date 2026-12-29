@@ -3,7 +3,7 @@
   "source_repository": "https://github.com/MarkusKhoa/AdaBind_Project",
   "manifest_sha256": {
     "release_artifacts.json": "949717b9125254c1a2043f7dd7cee76ea3e87f59f863fb32340fdc6793b7ea30",
-    "benchmark_profile.json": "c9fe191e9cbb2647050443481f1aa3b40a84c946c96931731586360012dcfa47"
+    "benchmark_profile.json": "72908e1b649c9635dce79b5daaeab4edb8414fcf7d48df465280896576130f4c"
   },
   "inference_example_tasks": [
     "metal"
