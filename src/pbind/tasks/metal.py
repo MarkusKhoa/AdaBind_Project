@@ -1,9 +1,12 @@
 """Metal binding: coordination chemistry with the standard feature and residue trainer."""
 from ..constants import GEAR_BLOCK_DIMS, MECH1, MULTI2
+from ..features.metal_sites import METAL_SITE_CTX_DIM
+from ..training.loop import TrainConfig
 
 LABEL = "metal_binding"
 RUN_ROOT = "GEAR_METAL_ONLY_ULTIMATE_V2"
 CONTEXT_VERSION = "metal_v2_context"
+ABLATION_RUN_ROOT = "metal_ablations"
 
 FAMILIES = {
     "Structure": ["SPATIAL", "LOCAL"],
@@ -100,5 +103,40 @@ EVO_GRAPH_EXPERIMENTS = {
 }
 
 
+COORDINATION_ANCHOR_BLOCKS = [*CORE_BLOCKS, *MULTI2]
+
+STRUCTURAL_ABLATION_GRID = {
+    "ESM+Coordination": COORDINATION_ANCHOR_BLOCKS,
+    "ESM+Coordination+ESMIF": [*COORDINATION_ANCHOR_BLOCKS, "ESMIF"],
+    "ESM+Coordination+SiteContext": [*COORDINATION_ANCHOR_BLOCKS, "METAL_SITE_CTX"],
+    "ESM+Coordination+ESMIF+SiteContext": [*COORDINATION_ANCHOR_BLOCKS, "ESMIF", "METAL_SITE_CTX"],
+    "ESM+ESMIF": ["ESM", "ESMIF"],
+}
+
+METAL_MODALITY_GROUPS = (
+    ("ESM", ["ESM"]),
+    ("ESMIF", ["ESMIF"]),
+    ("COORDINATION", ["ATOM", "CHEM", *MULTI2, "METAL_SITE_CTX"]),
+)
+
+METAL_SITE_HYPERGRAPHS = {
+    "MetalSiteHG_Gated": {"encoder_mode": "gated", "moe": False},
+    "MetalSiteHG_Attention": {"encoder_mode": "attention", "moe": False},
+    "MetalSiteHG_GatedMoE": {"encoder_mode": "gated", "moe": True, "experts": 4},
+}
+
+METAL_FUSION_TRAIN = TrainConfig(batch=4096, epochs=45, patience=7, lr=3e-4, weight_decay=1e-4, seed=2026, seed_offset=0)
+METAL_SITE_HG_TRAIN = TrainConfig(batch=8, epochs=35, patience=6, lr=3e-4, weight_decay=1e-4, seed=2026, seed_offset=100)
+
+ABLATION_RUN_VERSIONS = {
+    "structural_screen": "metal_structural_ablation_mlp",
+    "fusion_screen": "metal_multimodal_fusion_ablation",
+    "residue_graph": "metal_residue_graph_ablation",
+    "site_hypergraph": "metal_site_hypergraph_ablation",
+}
+
+METAL_BLOCK_DIMS = {**GEAR_BLOCK_DIMS, "METAL_SITE_CTX": METAL_SITE_CTX_DIM}
+
+
 def dims_of(grid: dict) -> dict:
-    return {k: int(sum(GEAR_BLOCK_DIMS[b] for b in v)) for k, v in grid.items()}
+    return {k: int(sum(METAL_BLOCK_DIMS[b] for b in v)) for k, v in grid.items()}

@@ -15,6 +15,7 @@ import pandas as pd
 from ..data.structures import pdb_path, structure_coords
 from ..paths import Paths
 from ..utils.cache import cached_npz
+from . import metal_sites as MS
 from . import nuclear_patches as NP
 from . import small_pockets as SP
 
@@ -22,11 +23,12 @@ from . import small_pockets as SP
 @dataclass(frozen=True)
 class GroupBankSpec:
     name: str
-    group: str  # "patch" | "pocket"  (npz key / state_dict prefix)
+    group: str  # "patch" | "pocket" | "site"  (npz key / state_dict prefix)
     cache_parts: tuple[str, ...]
     feat_dim: int
-    build: Callable[[np.ndarray, str], tuple]  # (coords, seq) -> (edge_res, edge_group, feat)
+    build: Callable  # (coords, seq) or (pdb_path, seq) -> (edge_res, edge_group, feat)
     params: dict = field(default_factory=dict)
+    input_kind: str = "coords"  # "coords" | "pdb"
 
 
 GROUP_BANKS: dict[str, GroupBankSpec] = {
@@ -42,6 +44,11 @@ GROUP_BANKS: dict[str, GroupBankSpec] = {
     "small_pocket_ms": GroupBankSpec(
         "small_pocket_ms", "pocket", ("small_multiscale_pockets_v1",), SP.MS_FEAT_DIM,
         SP.build_pockets_ms, {"max_pockets": 64, "nms": 0.65}),
+    "metal_coordination_sites": GroupBankSpec(
+        "metal_coordination_sites", "site", ("metal_coordination_sites",), MS.METAL_SITE_FEAT_DIM,
+        MS.build_metal_coordination_sites,
+        {"radius": MS.DEFAULT_SITE_RADIUS, "max_donors": MS.DEFAULT_MAX_DONORS},
+        input_kind="pdb"),
 }
 
 
@@ -81,7 +88,9 @@ def load_bank(paths: Paths, splits: dict[str, pd.DataFrame], bank: str | GroupBa
             pid = str(r.prot_id)
 
             def build(pid=pid, seq=r.sequence, split=split):
-                er, eg, gf = spec.build(structure_coords(pdb_path(paths, split, pid), seq), seq, **spec.params)
+                source = pdb_path(paths, split, pid)
+                first_arg = source if spec.input_kind == "pdb" else structure_coords(source, seq)
+                er, eg, gf = spec.build(first_arg, seq, **spec.params)
                 return {k_res: er, k_grp: eg, k_feat: gf}
 
             z, _ = cached_npz(root / f"{pid}.npz", build, check=valid, force=force)

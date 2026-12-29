@@ -97,9 +97,10 @@ def model_family_screen(ws: Workspace) -> dict:
     return decision
 
 
-def graph_diagnostic(ws: Workspace, include_esm: bool = False):
+def graph_diagnostic(ws: Workspace, include_esm: bool = False, cfg=None):
     """Optional Stage E: residual relation graph on the locked explicit blocks (+ESM optional)."""
-    _gear_only(ws, "graph diagnostic")
+    if ws.gear.graph is None:
+        raise RuntimeError("graph diagnostic requires a backend with graph support")
     rep = ws.state.get("representation") or combination_ladder(ws)
     explicit = ["AA"] + [b for b in rep["locked_blocks"] if b not in ("ESM", "AA")]
     exps = {f"ResidualGraph_ExplicitLocked_{m.title()}": {"blocks": explicit, "architecture": "residual", "edge_mode": m}
@@ -110,7 +111,7 @@ def graph_diagnostic(ws: Workspace, include_esm: bool = False):
                      for m in ("rich", "donor")})
     g = ws.gear.graph
     cv, ext = g.run_graph_grid(ws.ctx.stores, ws.ctx.fold_ids, ws.paths.base, exps,
-                               run_version=M.RUN_VERSIONS["graph"], cfg=g.GraphConfig(), device=ws.device)
+                               run_version=M.RUN_VERSIONS["graph"], cfg=cfg or g.GraphConfig(), device=ws.device)
     save_table(ws.run_dir() / "graph_cv.csv", cv)
     save_table(ws.run_dir() / "graph_external_exploratory.csv", ext)
     return cv, ext
@@ -242,17 +243,18 @@ def ultimate_grid(ws: Workspace, which: str, models=("MLP",)):
     return s.run_grid(run_ctx, grid, models=tuple(models), comparisons=comparisons)
 
 
-def ultimate_graph(ws: Workspace, which: str = "clean"):
+def ultimate_graph(ws: Workspace, which: str = "clean", cfg=None):
     """which = maximal | clean | evo (EVO graph needs EVO on all splits)."""
-    _gear_only(ws, "graph experiments")
+    if ws.gear.graph is None:
+        raise RuntimeError("graph experiments require a backend with graph support")
     g = ws.gear.graph
     if which == "maximal":
-        exps, cfg, rv = g.MAXIMAL_GRAPH_EXPERIMENT, g.maximal_graph_config(), M.ULTIMATE_RUN_VERSIONS["maximal_graph"]
+        exps, run_cfg, rv = g.MAXIMAL_GRAPH_EXPERIMENT, cfg or g.maximal_graph_config(), M.ULTIMATE_RUN_VERSIONS["maximal_graph"]
     elif which == "clean":
-        exps, cfg, rv = g.CLEAN_GRAPH_EXPERIMENTS, g.GraphConfig(), M.ULTIMATE_RUN_VERSIONS["clean_graph"]
+        exps, run_cfg, rv = g.CLEAN_GRAPH_EXPERIMENTS, cfg or g.GraphConfig(), M.ULTIMATE_RUN_VERSIONS["clean_graph"]
     else:
-        exps, cfg, rv = M.EVO_GRAPH_EXPERIMENTS, g.GraphConfig(), M.ULTIMATE_RUN_VERSIONS["evo_graph"]
-    return g.run_graph_grid(ws.ctx.stores, ws.ctx.fold_ids, ws.paths.base, exps, run_version=rv, cfg=cfg,
+        exps, run_cfg, rv = M.EVO_GRAPH_EXPERIMENTS, cfg or g.GraphConfig(), M.ULTIMATE_RUN_VERSIONS["evo_graph"]
+    return g.run_graph_grid(ws.ctx.stores, ws.ctx.fold_ids, ws.paths.base, exps, run_version=rv, cfg=run_cfg,
                             device=ws.device)
 
 

@@ -88,7 +88,7 @@ def train_group_fold(make_model: Callable, tr_ds, va_ds, collate, fold: int, cfg
         return float(average_precision_score(y, p)), ({"gate": gate} if isinstance(m, GroupContextMessage) else {})
 
     def extra(m):
-        return {"alpha": m.alpha} if isinstance(m, GroupHypergraph) else {}
+        return {"alpha": m.alpha} if hasattr(m, "alpha") else {}
 
     loader = _loader(tr_ds, collate, cfg.batch, True, device)
     return fit_early_stopping(model, loader, step, validate, cfg, f"{tag} fold {fold}", extra)

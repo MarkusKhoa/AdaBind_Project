@@ -166,3 +166,53 @@ class GroupContextMessage(nn.Module):
                 gate_mean = g[active].mean()
         logits = self.head(h).squeeze(-1)
         return (logits, {"gate_mean": gate_mean}) if return_aux else logits
+
+
+class MetalSiteHypergraph(nn.Module):
+    """Candidate coordination-site bipartite hypergraph with a learned residual gate.
+
+    Development ablation for metal-ion binding (evaluated on DevSet1010 only; not used by
+    the locked AdaBind release predictor, which uses the coordination MLP in
+    ``scripts/training_workflow.py``).
+    """
+
+    def __init__(self, dims, static_dim=24, encoder_mode="gated", latent=192, moe=False,
+                 experts=4, drop=0.2):
+        super().__init__()
+        self.encoder_mode = encoder_mode
+        self.moe = moe
+        self.encoder = ModalityEncoder(dims, mode=encoder_mode, latent=latent, drop=drop)
+        self.site_feat_proj = nn.Sequential(nn.LayerNorm(static_dim), nn.Linear(static_dim, 64), nn.GELU())
+        self.site_mlp = nn.Sequential(
+            nn.Linear(latent + 64, latent), nn.GELU(), nn.Dropout(drop),
+            nn.Linear(latent, latent), nn.GELU(),
+        )
+        self.residual_mlp = nn.Sequential(
+            nn.LayerNorm(latent), nn.Linear(latent, latent), nn.GELU(), nn.Dropout(drop),
+            nn.Linear(latent, latent),
+        )
+        self.alpha_logit = nn.Parameter(torch.tensor(-2.944, dtype=torch.float32))
+        if not moe:
+            self.head = _head(latent, drop)
+        else:
+            self.experts = nn.ModuleList([_head(latent, drop) for _ in range(experts)])
+            self.expert_gate = nn.Linear(latent, experts)
+
+    @property
+    def alpha(self) -> float:
+        return float(torch.sigmoid(self.alpha_logit).detach().cpu())
+
+    def forward(self, mods, edge_res, edge_site, site_feat):
+        h = self.encoder(mods)
+        nres, nsite = h.shape[0], site_feat.shape[0]
+        if nsite > 0 and edge_res.numel() > 0:
+            site_mean = index_mean(h[edge_res], edge_site, nsite)
+            sf = self.site_feat_proj(site_feat)
+            hs = self.site_mlp(torch.cat([site_mean, sf], dim=-1))
+            res_site = index_mean(hs[edge_site], edge_res, nres)
+            delta = self.residual_mlp(res_site) * (incident_mask(edge_res, nres, h) > 0).float()
+            h = h + torch.sigmoid(self.alpha_logit) * delta
+        if not self.moe:
+            return self.head(h).squeeze(-1)
+        logits = torch.cat([e(h) for e in self.experts], dim=1)
+        return (logits * torch.softmax(self.expert_gate(h), dim=1)).sum(dim=1)

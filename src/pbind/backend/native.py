@@ -384,6 +384,9 @@ def _evo_unavailable(*a, **k):
 
 
 def load_native() -> SimpleNamespace:
+    from ..models.graph import build_relation_graph
+    from ..training import graph_cv as G
+
     core = SimpleNamespace(
         HAS_KAN=T.HAS_KAN, Config=T.GearConfig, make_paths=make_paths, job_pred_path=job_pred_path,
         job_model_path=job_model_path, load_pickle=load_pickle, config_hash=config_hash,
@@ -397,8 +400,19 @@ def load_native() -> SimpleNamespace:
     reporting = SimpleNamespace(dimension_table=dimension_table,
                                 validate_no_direct_label_features=validate_no_direct_label_features)
     evo = SimpleNamespace(attach_evo=_evo_unavailable, run_msa_batches=_evo_unavailable)
+    graph = SimpleNamespace(
+        GraphConfig=G.GraphConfig,
+        run_graph_grid=G.run_graph_grid,
+        ensure_all_graph_caches=G.ensure_all_graph_caches,
+        build_relation_graph=build_relation_graph,
+        RELATION_GRAPH_EXPERIMENTS=G.RELATION_GRAPH_EXPERIMENTS,
+        MAXIMAL_NO_ESM_GRAPH_EXPERIMENT=G.MAXIMAL_NO_ESM_GRAPH_EXPERIMENT,
+        CLEAN_GRAPH_EXPERIMENTS=G.RELATION_GRAPH_EXPERIMENTS,
+        MAXIMAL_GRAPH_EXPERIMENT=G.MAXIMAL_NO_ESM_GRAPH_EXPERIMENT,
+        maximal_graph_config=G.maximal_graph_config,
+    )
     return SimpleNamespace(kind="native", dir=None, package=None, version=f"pbind-native-{__version__}",
                            core=core, suite=suite, reporting=reporting, evo=evo, evolution=evo,
-                           graph=None, legacy=None, structure=None, mechanistic=None, mech=None, has_kan=T.HAS_KAN,
+                           graph=graph, legacy=None, structure=None, mechanistic=None, mech=None, has_kan=T.HAS_KAN,
                            has_xgb=T.HAS_XGB)
 
