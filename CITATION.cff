@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use AdaBind, please cite this software release."
 title: "AdaBind: Adaptive residue chemical and structural representations for protein binding site prediction"
 version: 0.1.0
+date-released: "2026-12-29"
 doi: "10.5281/zenodo.25702182"
 type: software
 repository-code: "https://github.com/MarkusKhoa/AdaBind_Project"
@@ -49,8 +50,8 @@ references:
     authors:
       - given-names: "Khoa D."
         family-names: Pham
-      - given-names: Van-Hoang-Phi
-        family-names: Pham
+      - given-names: Phi
+        family-names: Pham-Van-Hoang
       - given-names: Kieng-Quan
         family-names: Huynh
       - given-names: Quang-Hien

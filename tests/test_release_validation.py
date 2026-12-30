@@ -241,3 +241,24 @@ def test_af2bind_uses_published_operating_point():
         path = ROOT / rel
         if path.exists():
             assert "0.4901" not in path.read_text()
+
+
+def test_prepare_release_is_python310_compatible(tmp_path, monkeypatch):
+    import hashlib
+    import tarfile
+
+    from scripts import prepare_release
+
+    payload = tmp_path / "payload.bin"
+    payload.write_bytes(b"adabind-py310-check" * 1024)
+    expected = hashlib.sha256(payload.read_bytes()).hexdigest()
+    monkeypatch.delattr(hashlib, "file_digest", raising=False)
+    assert prepare_release.sha256(payload) == expected
+
+    tar_fp = tmp_path / "sample.tar.gz"
+    with tarfile.open(tar_fp, "w:gz") as archive:
+        archive.add(payload, arcname="sample/payload.bin")
+    dest = tmp_path / "out"
+    dest.mkdir()
+    prepare_release.extract(tar_fp, dest)
+    assert (dest / "sample/payload.bin").read_bytes() == payload.read_bytes()

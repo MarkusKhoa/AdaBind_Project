@@ -69,8 +69,8 @@ def open_workspace(task: str = "nuclear", base=None, local=None, with_backend: b
                    feature_groups=None, require_legacy: bool = False) -> Workspace:
     """Open a nuclear, small-molecule or metal workspace.
 
-    backend="native" (default): features + standardized trainer from pbind itself (no Drive package).
-    backend="gear": the Drive ``gear_ultimate`` package (needed only for EVO / graph / old grids).
+    backend="native" (default): features, models, and graph trainers from pbind itself (no Drive package).
+    backend="gear": archival Drive ``gear_ultimate`` adapter (legacy EVO/MSA and historical grids only).
     feature_groups: restrict the feature store groups built/attached (default: every registered group);
     require_legacy: use the original cache for every protein in groups with cached features.
 

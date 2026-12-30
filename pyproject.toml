@@ -5,7 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pbind"
 version = "0.1.0"
-description = "Residue-level metal, nucleic-acid and small-molecule binding-site prediction"
+description = "AdaBind: residue-level metal, nucleic-acid and small-molecule binding-site prediction"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Khoa D. Pham"},
+    {name = "Phi Pham-Van-Hoang"},
+    {name = "Kieng-Quan Huynh"},
+    {name = "Quang-Hien Kha", email = "qkha@mdanderson.org"},
+    {name = "Kuei-Hung Lai", email = "kueihunglai@tmu.edu.tw"},
+]
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=2",   # the metal checkpoints pickle numpy._core arrays
@@ -13,17 +22,22 @@ dependencies = [
     "scipy",
     "scikit-learn",
     "biopython",
+    "matplotlib",
     "torch",
     "tqdm",
 ]
 
+[project.urls]
+Homepage = "https://github.com/MarkusKhoa/AdaBind_Project"
+Repository = "https://github.com/MarkusKhoa/AdaBind_Project"
+
 [project.optional-dependencies]
-esm = ["transformers"]        # ESM-2 650M embeddings (weights from HuggingFace on first use)
+esm = ["transformers>=4.40,<5"]        # ESM-2 650M embeddings (weights from HuggingFace on first use)
 structure = ["mdtraj"]        # LOCAL block (DSSP / torsions / SASA)
 xgboost = ["xgboost"]         # XGBoost family in the metal screens
 kan = ["pykan"]               # KAN family in the metal screens
-app = ["transformers", "sentencepiece", "protobuf"]   # single-protein inference (pbind.Predictor)
-all = ["transformers", "mdtraj", "xgboost"]
+app = ["transformers>=4.40,<5"]   # single-protein inference (pbind.Predictor)
+all = ["transformers>=4.40,<5", "mdtraj", "xgboost"]
 dev = ["pytest", "ruff>=0.8,<1"]
 
 [tool.setuptools.packages.find]

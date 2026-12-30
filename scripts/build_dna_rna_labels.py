@@ -12,7 +12,10 @@ The per-residue nuclear labels are NOT changed. For every protein that has nucle
 so ``y_DNA | y_RNA == nuclear`` by construction: the auxiliary task can never contradict the labels the models were
 selected on. Residue-level BioLiP evidence is only reported as an audit column, never used to relabel.
 
-    python scripts/build_dna_rna_labels.py [--snapshot DIR] [--out FILE]
+    python scripts/build_dna_rna_labels.py --snapshot DIR [--out FILE]
+
+Requires ``pyarrow`` and a local BioLiP2 derived parquet table at
+``<snapshot>/derived_tables/interaction_sites_res3_uniprot.parquet``.
 """
 from __future__ import annotations
 
@@ -30,7 +33,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pbind.paths import resolve_paths  # noqa: E402
 
-SNAPSHOT = "/var/lib/docker/biolip_snapshots/BioLiP2_full_2026-09-29"
 TABLE = "derived_tables/interaction_sites_res3_uniprot.parquet"
 SPLITS = ("DevSet1010", "TestSet300", "TestSetNew46")
 
@@ -47,7 +49,7 @@ def nuclear_frames(P):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--snapshot", default=SNAPSHOT)
+    ap.add_argument("--snapshot", required=True, help="Directory containing derived_tables/interaction_sites_res3_uniprot.parquet")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     import pyarrow.parquet as pq

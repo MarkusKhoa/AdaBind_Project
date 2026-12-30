@@ -1,6 +1,5 @@
 name: AdaBind
 channels:
-  - pytorch
   - conda-forge
   - defaults
 dependencies:
@@ -11,17 +10,12 @@ dependencies:
   - scipy
   - scikit-learn
   - biopython
-  - pytorch
   - tqdm
   - matplotlib
-  - statsmodels
-  - pymol-open-source
   - mdtraj
   - xgboost
   - pip:
+      - torch
       - pytest
       - "ruff>=0.8,<1"
       - "transformers>=4.40,<5"
-      - sentencepiece
-      - protobuf
-      - -e .[dev]

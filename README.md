@@ -98,6 +98,16 @@ python scripts/training_workflow.py --base data/release --work results/features 
   prepare --structures data/release/exact_structures
 ```
 
+## Repository layout and tests
+
+- `src/pbind/`: installable Python package (`pbind`) containing residue features, candidate pocket/patch builders, neural architectures, inference (`pbind.Predictor`), and exploratory development ablations (`pbind.pipelines.metal_ablation`, `pbind.pipelines.message_ablation`).
+- `scripts/`: command-line entry points for preparing archives, evaluating benchmarks and case studies, running inference, and reproducing training.
+- `tests/`: unit and integration tests covering features, models, release validation, and workflow integrity:
+
+```bash
+python -m pytest -v
+```
+
 ## Citation and licenses
 
 Cite [AdaBind software on Zenodo](https://doi.org/10.5281/zenodo.25702182) using [CITATION.cff](CITATION.cff). Cite the [AdaBind benchmark deposit](https://doi.org/10.5281/zenodo.25701811) separately. Identical benchmark archives are available from the [GitHub Release](https://github.com/MarkusKhoa/AdaBind_Project/releases/tag/0.1.0).

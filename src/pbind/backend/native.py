@@ -4,8 +4,9 @@ Exposes the same interface the pipelines call on the Drive backend (``ws.gear.co
 so nothing else changes. Feature caches use the original file names under ``cache/spatial_revamp/``,
 so caches computed by either backend are interchangeable.
 
-Not ported (use ``open_workspace(..., backend="gear")`` with the Drive package): EVO/MSA, graph
-experiments, historical KAN protocol, the historical Drive grids.
+Not ported (archival Drive package only via ``open_workspace(..., backend="gear")``): legacy
+EVO/MSA caches, historical KAN protocol, and historical Drive grids. Metal relation-graph
+ablations are supported natively.
 """
 from __future__ import annotations
 

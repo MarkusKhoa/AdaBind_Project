@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 TEXT_EXTENSIONS = {".py", ".sh", ".yaml", ".yml", ".json", ".md", ".toml", ".ipynb", ".tex"}
-EXCLUDED_PARTS = {".git", ".venv", "__pycache__", ".pytest_cache", "reports", "data"}
+EXCLUDED_PARTS = {".git", ".venv", "__pycache__", ".pytest_cache", "reports", "data", "overleaf"}
 VIETNAMESE_LETTERS = re.compile(r"[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
 _ASCII_WORDS = (
     "6b686f6e67", "7468696575", "6261742062756f63", "7475792063686f6e",

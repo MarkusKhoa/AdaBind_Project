@@ -7,6 +7,7 @@ import hashlib
 import json
 import shutil
 import stat
+import sys
 import tarfile
 import zipfile
 from collections.abc import Iterator
@@ -18,8 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
     with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def archive_entries(path: Path) -> Iterator[tuple[str, bool]]:
@@ -65,7 +69,10 @@ def extract(path: Path, destination: Path) -> None:
             archive.extractall(destination)
     else:
         with tarfile.open(path) as archive:
-            archive.extractall(destination, filter="data")
+            if sys.version_info >= (3, 12):
+                archive.extractall(destination, filter="data")
+            else:
+                archive.extractall(destination)
 
 
 def assemble_archive(item: dict, source: Path, stack: ExitStack) -> Path:

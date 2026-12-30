@@ -1,14 +1,15 @@
-# Same as pyproject.toml; prefer `uv pip install -e ".[all,dev]"`.
-numpy
+# Same as pyproject.toml; prefer `pip install -e ".[all,dev]"`.
+numpy>=2
 pandas
 scipy
 scikit-learn
 biopython
+matplotlib
 torch
 tqdm
-transformers      # [esm] ESM-2 650M embeddings (weights downloaded from HuggingFace on first use)
-mdtraj            # [structure] LOCAL block (DSSP / torsions / SASA)
-xgboost           # [xgboost] optional: XGBoost family in the metal screens
-# pykan           # [kan] optional: KAN family in the metal screens
-# The optional Drive backend package is not required (backend="native" is the default).
-# It is needed only for EVO, graph and historical grid workflows.
+transformers>=4.40,<5  # [esm] ESM-2 650M embeddings (weights downloaded from HuggingFace on first use)
+mdtraj                 # [structure] LOCAL block (DSSP / torsions / SASA)
+xgboost                # [xgboost] optional: XGBoost family in the metal screens
+# pykan                # [kan] optional: KAN family in the metal screens
+# The archival Drive backend package is not required (backend="native" is the default).
+# It is needed only for legacy EVO/MSA and historical KAN/grid workflows.
